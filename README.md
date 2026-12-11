@@ -1,228 +1,166 @@
-# AI чат widget за малък бизнес (прототип)
+# AI Chat Widget for Small Businesses
 
-Лек, вградим чат за уебсайт на малък бизнес — на български. Клиентът натиска
-бутона „💬 Чат“, пита за цени, работно време и адрес или запазва час, а
-чатботът отговаря веднага. Подходящ за показване пред собственик на салон,
-магазин, студио и подобни бизнеси.
+A lightweight, embeddable website chat for small businesses — in **7 languages**.
+Customers tap the chat button, ask about prices, opening hours and address, or
+book an appointment, and get an instant answer — even at 23:00, when nobody is
+at the phone. When a customer wants an appointment, the chat collects their
+name and phone number so the business never loses the enquiry.
 
-> **Важно:** Това е прототип/демо. Няма истински AI модел зад него —
-> отговорите идват от ключови думи и готови FAQ отговори. Няма платени API,
-> няма тайни ключове и нищо не се изпраща към външен сървър.
-> В проекта **няма** автоматизация за монетизация, последователи, гледания
-> или друг фалшив трафик — това е инструмент за обслужване на клиенти.
+**▶ Live demo:** https://ghost123-ops.github.io/ai-chatbot-small-business/
+(BG/EN toggle at the top, or add `?lang=en`)
 
-## Файлове
+## Who is it for?
 
-| Файл | Какво е |
+Almost any small business that gets the same questions every day:
+
+- 💇 Salon, barbershop, beauty studio
+- 🛍️ Shop, online store
+- 🍽️ Restaurant, café
+- 🔧 Auto service
+- 🦷 Clinic, dentist
+- 🏨 Hotel, guest house
+- 🏠 Real estate agency
+- 🎓 Courses and local services
+
+For each client we only change their own data: services, prices, opening
+hours, address and phone. The language is detected automatically, so it works
+for businesses in any country. For businesses where every request is highly
+specific and needs a human immediately, the chat still collects name + phone
+and forwards the lead to the owner.
+
+## Languages
+
+The widget speaks **Bulgarian, English, German, Spanish, French, Turkish and
+Russian** — greeting, quick buttons, booking questions and fallback messages.
+Language is auto-detected (page language → browser language → English) and can
+be forced with `window.BUSINESS_CONFIG = { language: "en" }`. In demo mode the
+keyword matching understands all seven languages; with the AI server, answers
+are given in the customer's language.
+
+## Pricing
+
+| Package | Price |
 |---|---|
-| `index.html` | Демо страница на измислен барбършоп в Бургас с вграден чат |
-| `widget.js` | Логиката на чатбота (един файл, без библиотеки) |
-| `widget.css` | Стиловете на чата (мобилно-приятелски) |
-| `config.example.json` | Примерни данни за бизнеса в JSON формат |
+| **Starter** — website chat with your services & prices, name+phone lead capture, setup, small monthly changes | **€249 one-time + €49/month** (≈ $269 + $53/month) |
+| **Promo for the first 3 businesses** (in exchange for a testimonial) | **€149 one-time + €39/month** (≈ $159 + $42/month) |
 
-## Как се пуска демото
+## How it works
 
-Вариант 1 — най-лесно: отворете `index.html` директно в браузъра.
+- **Quick buttons:** Prices / Opening hours / Book appointment / Address.
+- **Instant answers** about services, prices, hours, address, phone, payment,
+  parking and more — from the business's own data only.
+- **Lead capture:** "Book appointment" asks for name, then phone, and sends the
+  lead to the owner (server endpoint / webhook → e-mail, Telegram or CRM).
+- **Human handoff:** on "I want a human" the chat gives the business phone
+  number; in the full version the conversation can go to a shared inbox.
+- **Honest fallback:** if a question is not understood, the chat says so and
+  offers booking or a phone call instead of making things up.
 
-Вариант 2 — локален сървър (по-близо до истински сайт):
+### Demo vs. full version — honestly
+
+- **Demo (this repo, no key needed):** prepared keyword/FAQ answers in the
+  languages above. Perfect for testing with potential clients. It does **not**
+  understand free conversation yet.
+- **Full version (`server/`):** a small Node.js server (no external packages,
+  Node 18+) that connects the widget to a **real AI model** through any
+  OpenAI-compatible API. The API key stays on the server, never in the
+  browser. The AI answers strictly from the business data and never invents
+  prices. One server serves many clients via `server/businesses.json` and
+  `businessId`. Without an AI key the server falls back to the demo answers,
+  so everything can be tested immediately.
+
+There is **no** follower/view/monetization automation or fake traffic in this
+project — it is a customer-service tool.
+
+## Quick start
+
+Open `index.html` in a browser, or run a local server:
 
 ```bash
 cd ai-chatbot-small-business
-python3 -m http.server 8000
+python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-После отворете <http://localhost:8000> и натиснете „💬 Чат“ долу вдясно.
+Full version:
 
-Пробвайте: бутоните **Цени / Работно време / Запази час / Адрес** или
-напишете сами, например „Колко струва подстригване + брада?“,
-„До колко работите в събота?“, „Къде се намирате?“, „Искам да запазя час“.
-
-## Как се сменят данните за бизнеса
-
-Име, телефон, адрес, работно време, услуги с цени и FAQ отговорите са в
-обекта `BUSINESS` в началото на `widget.js`. Същата структура е показана в
-`config.example.json` — копирайте я и сменете стойностите с истинските.
-
-Може и без пипане на `widget.js`: преди зареждане на скрипта задайте
-`window.BUSINESS_CONFIG` (виж по-долу) и вашите стойности ще заменят
-примерните.
-
-## Как се вгражда в истински сайт
-
-Качете `widget.js` и `widget.css` на сайта и добавете два реда:
-
-```html
-<link rel="stylesheet" href="widget.css">
-<!-- преди </body>: -->
-<script src="widget.js"></script>
+```bash
+cd server
+cp .env.example .env   # add AI_API_KEY (server only!)
+node server.js         # POST /api/chat, POST /api/lead, GET /health
 ```
 
-С настройки за конкретния бизнес:
+See `DEPLOY.md` for hosting steps and costs.
+
+## Embed on a website
 
 ```html
 <link rel="stylesheet" href="widget.css">
 <script>
   window.BUSINESS_CONFIG = {
-    name: "Салон „Пример“",
-    phone: "+359 88 123 4567",
-    address: "гр. Бургас, ул. „Примерна“ 5",
-    workingHours: "Понеделник – Петък: 09:00 – 18:00"
-    // services и faq — както в config.example.json
+    name: "My Salon",
+    phone: "+1 555 123 4567",
+    address: "12 Main Street",
+    workingHours: "Mon – Fri: 09:00 – 18:00",
+    // Full version:
+    apiBase: "https://your-server.example.com",
+    businessId: "my-salon",
+    leadEndpoint: "https://your-server.example.com/api/lead"
+    // services and faq — see config.example.json
   };
 </script>
 <script src="widget.js"></script>
 ```
 
-## Как работи сега
+Without `apiBase` the widget runs in demo mode. If the server is unreachable,
+it automatically falls back to the demo answers. Leads without a
+`leadEndpoint` are stored only in the browser's `localStorage` (demo).
 
-- Поздрав и бързи бутони: **Цени, Работно време, Запази час, Адрес**.
-- Разпознаване по ключови думи на български: цени, услуги, работно време,
-  адрес, телефон, запазване на час, плащане, паркинг и др.
-- **Запазване на час:** чатботът пита за име и телефон. В демото заявката се
-  пази само в `localStorage` на браузъра (ключ `ai-chatbot-leads`) — никой
-  не я получава автоматично.
-- **Прехвърляне към човек:** при „искам човек/оператор“ чатботът дава
-  телефона на бизнеса. В истинска версия разговорът отива във входяща
-  кутия като Chatwoot.
-- Ако въпросът не се разпознае, чатботът честно казва, че не е разбрал, и
-  предлага запазване на час или обаждане.
+## Files
 
-## Следващи стъпки към истински AI и Chatwoot
+| File | What it is |
+|---|---|
+| `index.html` | Sales/demo page (BG/EN) with the chat embedded |
+| `widget.js` | Chat logic — one file, no libraries, 7 languages |
+| `widget.css` | Chat styles, mobile-friendly, accessible |
+| `config.example.json` | Example business data structure |
+| `server/` | Node.js AI server (multi-client), Dockerfile, cloud-init |
+| `DEPLOY.md` | Deployment guide, hosting options and costs |
+| `ads/` | Ready-made ad texts (Facebook, Instagram, e-mail, …) |
 
-1. **Истински AI модел.** В `widget.js` функцията `getBotReply()` е мястото,
-   където keyword логиката се заменя с `fetch()` към **ваш сървър**. Сървърът
-   вика AI модела с информацията за бизнеса (услуги, цени, FAQ) и връща
-   отговора. API ключът стои само на сървъра, никога в браузъра.
-2. **Chatwoot за човешки оператор.** Chatwoot е отворен код (MIT) и дава
-   входяща кутия за съобщения от сайт, имейл и социални мрежи. Тежък е за
-   самостоятелен хостинг (Ruby + база данни + Redis), затова за първо демо
-   този лек widget е по-практичен; Chatwoot се добавя, когато бизнесът
-   иска реален оператор зад чата.
-3. **Заявките за час да стигат до бизнеса.** Вместо `localStorage`,
-   формата за име+телефон се изпраща към сървър/имейл/Telegram на
-   собственика, с изрично съгласие на клиента за обработка на данните.
-4. **Публикуване.** Качване на файловете на хостинг на клиента или на
-   GitHub Pages за демо линк; после вграждане в сайта му с двата реда
-   по-горе.
+## Roadmap — upcoming AI upgrades
 
-## Ограничения на прототипа
+- 🤖 **Real AI model** connected by default (OpenAI-compatible; answers only
+  from business data, in the customer's language)
+- 🎙️ **Voice** — customers talk to the chat, the chat talks back
+- 💬 **WhatsApp / Instagram / Messenger** — the same assistant in the channels
+  customers already use, with a shared inbox for the owner
+- 📅 **Calendar booking** — real free slots, confirmations and reminders
+- 💳 **Payments** — deposits and online payment inside the chat
+- 📊 **Analytics** — top questions, leads per week, conversion tracking
+- 🗂️ **CRM integrations** — leads straight into the tools the business uses
+- 🌍 **More languages** and per-business tone/personality settings
 
-- Разбира само предвидени теми (ключови думи), не свободен разговор.
-- Заявките за час не се изпращат никъде — само `localStorage` в демото.
-- Няма календар със свободни часове, плащания или потвърждения по SMS.
-- Примерните бизнес, адрес и телефон са измислени.
+## Contact
 
-## Цена и оферта (за продажба)
+- Facebook: https://www.facebook.com/profile.php?id=61556804540593
+- Instagram: https://www.instagram.com/nuri11111111/
+- Live demo: https://ghost123-ops.github.io/ai-chatbot-small-business/
 
-- **Стартов пакет:** 249 € еднократно + 49 €/месец — чат на сайта с услугите и
-  цените на бизнеса, събиране на име и телефон, настройка и малки промени
-  всеки месец.
-- **Промо за първите клиенти:** 149 € еднократно + 39 €/месец за първите
-  3 бизнеса, срещу отзив и разрешение резултатът да се показва.
+---
 
-Честна формулировка пред клиент: демото отговаря с готови отговори за бизнеса.
-Свързването с истински AI модел е следваща стъпка и се уговаря отделно.
-Не обещавайте „AI, който разбира всичко“, преди моделът да е свързан и тестван.
+## Накратко на български
 
-## Заявки към сървър (leadEndpoint)
+Лек чат за уебсайт на малък бизнес на 7 езика (bg, en, de, es, fr, tr, ru).
+Отговаря веднага за цени, работно време и адрес и събира име и телефон за
+запитвания и часове — заявките стигат до собственика (имейл/Telegram/CRM).
+Става за салон, барбършоп, магазин, ресторант, автосервиз, клиника, хотел,
+агенция за имоти, онлайн магазин, курсове и услуги.
 
-По подразбиране заявките за час се пазят само в `localStorage` на браузъра.
-За истински бизнес задайте адрес на ваш сървър:
-
-```html
-<script>
-  window.BUSINESS_CONFIG = {
-    name: "Салон „Пример“",
-    leadEndpoint: "https://example.com/api/leads"
-  };
-</script>
-<script src="widget.js"></script>
-```
-
-Тогава widget-ът праща `POST` с JSON `{name, phone, business, source, createdAt}`
-към този адрес и пак пази локално копие, ако мрежата падне. Сървърът трябва да
-приема JSON и да препраща заявката към собственика (имейл/CRM/Telegram), със
-съгласие на клиента за обработка на данните. Тайни ключове никога не се слагат
-в браузъра.
-
-## Оптимизации в тази версия
-
-- Продажна демо страница: заглавие, ползи, как работи, цени, FAQ и призив
-  „пиши ми ЧАТБОТ“.
-- SEO и социални meta тагове (description, Open Graph, Twitter card).
-- Достъпност на чата: aria етикети, `role="dialog"`, `aria-live` за нови
-  съобщения, затваряне с клавиш Esc и връщане на фокуса към бутона „Чат“.
-- Мобилни подобрения: панелът се свива до екрана, полето за писане е 16px
-  (без автоматичен zoom на iPhone), отчетен е safe-area на телефона.
-- `leadEndpoint` настройка за изпращане на заявки към сървър с fallback към
-  `localStorage`.
-
-Рекламни текстове за одобрение има в папка `ads/` (Facebook, Instagram, Story,
-Reel сценарий, имейл шаблон и описание за GitHub). Нищо от тях не е публикувано.
-
-
-Контакт: Facebook https://www.facebook.com/profile.php?id=61556804540593 | Instagram https://www.instagram.com/nuri11111111/
-Демо: https://ghost123-ops.github.io/ai-chatbot-small-business/
-
-## Версия 2 (пълна, с истински AI)
-
-- `server/` — малък Node.js сървър (без външни пакети, Node 18+):
-  `POST /api/chat` (AI през OpenAI-съвместим API, ключът стои само на
-  сървъра в `.env`), `POST /api/lead` (заявки име+телефон във файл и
-  по избор към webhook за имейл/Telegram/CRM), `GET /health`.
-- Един сървър обслужва много клиенти чрез `server/businesses.json`
-  и `businessId`. AI отговаря само с данните на бизнеса, на български,
-  и не измисля цени.
-- Без `AI_API_KEY` сървърът работи в демо режим с готовите keyword
-  отговори, за да се тества веднага.
-- Widget-ът минава на v2, когато се зададат
-  `window.BUSINESS_CONFIG.apiBase` и `businessId`. Без тях остава
-  демо режимът за тест на потенциални клиенти. Ако сървърът не
-  отговори, widget-ът сам минава на демо отговорите.
-- Пълни стъпки за пускане, цени и тест скрипт за клиенти: виж `DEPLOY.md`.
-
-## Езици (глобална версия)
-
-Widget-ът говори **bg, en, de, es, fr, tr, ru** — поздрав, бутони, booking
-въпроси и fallback. Езикът се избира автоматично: първо
-`window.BUSINESS_CONFIG.language` (форсиране), после езикът на страницата
-(`<html lang="...">`), после езикът на браузъра; непознат език → английски.
-Ключовите думи в демо режима се разбират и на седемте езика.
-
-Сървърът (v2): всеки бизнес в `server/businesses.json` има поле `language`
-(език на бизнеса, по подразбиране `bg`). System prompt-ът е на езика на
-бизнеса, а AI отговаря на езика на клиента — widget-ът праща `language` в
-`POST /api/chat`, а ако липсва, сървърът го разпознава от съобщението.
-Keyword fallback текстовете са на български и английски, ключовите думи —
-на седемте езика.
-
-Демо страницата (`index.html`) има превключвател **BG/EN** горе (или
-`?lang=en`), с цени в EUR и приблизителни USD.
-
-**Нов език:** добавете запис в `I18N` в `widget.js` (копирайте `en` и
-преведете), добавете кода в `LANGS` в `server/server.js` и ключови думи в
-`keywordReply`/`detectClientLang`. За пълен prompt на новия език добавете и
-запис в `PROMPT_TEXT`; без него prompt-ът е на английски, а отговорът пак е
-на езика на клиента.
-
-**Нов бизнес:** добавете запис в `server/businesses.json` с нов `businessId`,
-данни и `language`, после в сайта на клиента задайте
-`window.BUSINESS_CONFIG = { apiBase: "...", businessId: "новия-id", language: "en" }`
-(`language` е по избор — без него езикът е автоматичен).
-
-## English summary
-
-A lightweight, embeddable website chat widget for small businesses, plus a
-small Node.js server (v2) that connects it to a real AI model
-(OpenAI-compatible API; the key stays on the server). One server serves many
-clients via `server/businesses.json` and `businessId`. The widget speaks
-**Bulgarian, English, German, Spanish, French, Turkish and Russian**,
-auto-detected from the page/browser language, and can be forced with
-`window.BUSINESS_CONFIG = { language: "en" }`. The AI answers in the
-customer's language, strictly from the business data — it never invents
-prices. Without an AI key everything runs in demo mode with prepared
-keyword answers (bg/en texts, keywords in all seven languages), so you can
-test it immediately: open `index.html` (BG/EN toggle at the top, or
-`?lang=en`), or run `node server/server.js` and POST to `/api/chat`.
-Pricing: starter package €249 one-time + €49/month (≈ $269 + $53/month);
-promo for the first 3 businesses €149 + €39/month (≈ $159 + $42/month).
+- **Демо:** https://ghost123-ops.github.io/ai-chatbot-small-business/ —
+  готови отговори по ключови думи, за тест пред клиенти.
+- **Пълна версия:** `server/` свързва чата с истински AI модел (ключът стои
+  само на сървъра); AI отговаря само с данните на бизнеса и не измисля цени.
+- **Цени:** стартов пакет 249 € + 49 €/месец; промо за първите 3 бизнеса
+  149 € + 39 €/месец.
+- **Предстои:** истински AI по подразбиране, глас, WhatsApp/Instagram/
+  Messenger, календар със свободни часове, плащания, анализи и CRM.
