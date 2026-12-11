@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Барбършоп „Стил“ — Бургас (демо сайт)</title>
+  <meta name="description" content="Демо страница на малък бизнес с вграден AI чат widget на български.">
+  <!-- Стиловете на чат widget-а -->
+  <link rel="stylesheet" href="widget.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #1c2430;
+      background: #fafaf7;
+      line-height: 1.55;
+    }
+    header.hero {
+      background: #14532d;
+      color: #fff;
+      padding: 56px 20px 48px;
+      text-align: center;
+    }
+    header.hero h1 { margin: 0 0 8px; font-size: clamp(28px, 6vw, 42px); }
+    header.hero p { margin: 0; opacity: 0.9; font-size: 17px; }
+    main { max-width: 760px; margin: 0 auto; padding: 28px 20px 90px; }
+    h2 { margin: 30px 0 12px; font-size: 22px; }
+    .services { list-style: none; padding: 0; margin: 0; }
+    .services li {
+      display: flex; justify-content: space-between; gap: 16px;
+      padding: 12px 4px; border-bottom: 1px solid #e5e5dc;
+    }
+    .services .price { font-weight: 700; white-space: nowrap; }
+    .note {
+      background: #eef5ee; border: 1px solid #cfe3d2; border-radius: 12px;
+      padding: 14px 16px; margin-top: 26px; font-size: 14.5px;
+    }
+    footer { text-align: center; color: #6b7280; font-size: 13.5px; padding: 0 20px 28px; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <h1>Барбършоп „Стил“</h1>
+    <p>Мъжко подстригване и бръснене в Бургас</p>
+  </header>
+
+  <main>
+    <h2>Услуги и цени</h2>
+    <ul class="services">
+      <li><span>Мъжко подстригване</span><span class="price">25 лв.</span></li>
+      <li><span>Подстригване + брада</span><span class="price">35 лв.</span></li>
+      <li><span>Оформяне на брада</span><span class="price">15 лв.</span></li>
+      <li><span>Детско подстригване</span><span class="price">20 лв.</span></li>
+    </ul>
+
+    <h2>Работно време</h2>
+    <p>Понеделник – Събота: 09:00 – 19:00<br>Неделя: почивен ден</p>
+
+    <h2>Контакти</h2>
+    <p>гр. Бургас, ул. „Александровска“ 1 (примерен адрес)<br>
+    Телефон: +359 88 000 0000</p>
+
+    <div class="note">
+      <strong>Това е демо.</strong> Натиснете бутона <strong>„💬 Чат“</strong> долу вдясно и
+      пробвайте: „Колко струва подстригване?“, „До колко работите?“ или „Запази час“.
+      Бизнесът, адресът и телефонът са измислени примери.
+    </div>
+  </main>
+
+  <footer>Демо страница за AI чат widget за малък бизнес</footer>
+
+  <!-- Вграждане на чат widget-а: само този ред е нужен в истински сайт -->
+  <script src="widget.js"></script>
+</body>
+</html>
