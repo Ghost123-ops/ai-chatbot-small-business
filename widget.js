@@ -319,7 +319,7 @@
       }).catch(function () { /* локалното копие остава */ });
     }
     // v2: заявката отива и към AI сървъра (/api/lead).
-    if (BUSINESS.apiBase && window.fetch) {
+    if (BUSINESS.apiBase && !BUSINESS.leadEndpoint && window.fetch) {
       window.fetch(BUSINESS.apiBase.replace(/\/$/, "") + "/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
