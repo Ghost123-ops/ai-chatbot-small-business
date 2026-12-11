@@ -180,3 +180,49 @@ Reel сценарий, имейл шаблон и описание за GitHub).
   демо режимът за тест на потенциални клиенти. Ако сървърът не
   отговори, widget-ът сам минава на демо отговорите.
 - Пълни стъпки за пускане, цени и тест скрипт за клиенти: виж `DEPLOY.md`.
+
+## Езици (глобална версия)
+
+Widget-ът говори **bg, en, de, es, fr, tr, ru** — поздрав, бутони, booking
+въпроси и fallback. Езикът се избира автоматично: първо
+`window.BUSINESS_CONFIG.language` (форсиране), после езикът на страницата
+(`<html lang="...">`), после езикът на браузъра; непознат език → английски.
+Ключовите думи в демо режима се разбират и на седемте езика.
+
+Сървърът (v2): всеки бизнес в `server/businesses.json` има поле `language`
+(език на бизнеса, по подразбиране `bg`). System prompt-ът е на езика на
+бизнеса, а AI отговаря на езика на клиента — widget-ът праща `language` в
+`POST /api/chat`, а ако липсва, сървърът го разпознава от съобщението.
+Keyword fallback текстовете са на български и английски, ключовите думи —
+на седемте езика.
+
+Демо страницата (`index.html`) има превключвател **BG/EN** горе (или
+`?lang=en`), с цени в EUR и приблизителни USD.
+
+**Нов език:** добавете запис в `I18N` в `widget.js` (копирайте `en` и
+преведете), добавете кода в `LANGS` в `server/server.js` и ключови думи в
+`keywordReply`/`detectClientLang`. За пълен prompt на новия език добавете и
+запис в `PROMPT_TEXT`; без него prompt-ът е на английски, а отговорът пак е
+на езика на клиента.
+
+**Нов бизнес:** добавете запис в `server/businesses.json` с нов `businessId`,
+данни и `language`, после в сайта на клиента задайте
+`window.BUSINESS_CONFIG = { apiBase: "...", businessId: "новия-id", language: "en" }`
+(`language` е по избор — без него езикът е автоматичен).
+
+## English summary
+
+A lightweight, embeddable website chat widget for small businesses, plus a
+small Node.js server (v2) that connects it to a real AI model
+(OpenAI-compatible API; the key stays on the server). One server serves many
+clients via `server/businesses.json` and `businessId`. The widget speaks
+**Bulgarian, English, German, Spanish, French, Turkish and Russian**,
+auto-detected from the page/browser language, and can be forced with
+`window.BUSINESS_CONFIG = { language: "en" }`. The AI answers in the
+customer's language, strictly from the business data — it never invents
+prices. Without an AI key everything runs in demo mode with prepared
+keyword answers (bg/en texts, keywords in all seven languages), so you can
+test it immediately: open `index.html` (BG/EN toggle at the top, or
+`?lang=en`), or run `node server/server.js` and POST to `/api/chat`.
+Pricing: starter package €249 one-time + €49/month (≈ $269 + $53/month);
+promo for the first 3 businesses €149 + €39/month (≈ $159 + $42/month).

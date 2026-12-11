@@ -40,79 +40,111 @@
     .note { background:#eef5ee; border:1px solid #cfe3d2; border-radius:12px; padding:14px 16px; margin-top:26px; font-size:14.5px; }
     details { background:#fff; border:1px solid #e5e5dc; border-radius:12px; padding:14px 16px; margin:10px 0; }
     summary { font-weight:700; cursor:pointer; }
+    .lang-toggle { margin-bottom:18px; }
+    .lang-toggle button { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.6); border-radius:999px; padding:5px 14px; margin:0 3px; cursor:pointer; font-weight:700; }
+    .lang-toggle button[aria-pressed="true"] { background:#fff; color:#14532d; }
     footer { text-align:center; color:#6b7280; font-size:13.5px; padding:0 20px 28px; }
   </style>
 </head>
 <body>
   <header class="hero">
-    <h1>Клиентите ти питат вечер. Кой им отговаря?</h1>
-    <p>Чат на сайта ти, който отговаря веднага за цени, работно време и адрес — и събира име и телефон, за да не губиш запитвания.</p>
-    <a class="cta" href="#ceni">Виж цената и пробвай демото ↓</a>
+    <nav class="lang-toggle" aria-label="Language / Език">
+      <button type="button" id="lang-bg" aria-pressed="true">BG</button>
+      <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    </nav>
+    <h1 data-en="Your customers ask in the evening. Who answers them?">Клиентите ти питат вечер. Кой им отговаря?</h1>
+    <p data-en="A chat on your website that instantly answers questions about prices, opening hours and address — and collects name and phone so you never lose an enquiry.">Чат на сайта ти, който отговаря веднага за цени, работно време и адрес — и събира име и телефон, за да не губиш запитвания.</p>
+    <a class="cta" href="#ceni" data-en="See pricing and try the demo ↓">Виж цената и пробвай демото ↓</a>
   </header>
 
   <main>
-    <h2>Какво печели бизнесът ти</h2>
+    <h2 data-en="What your business gains">Какво печели бизнесът ти</h2>
     <div class="grid">
-      <section class="card"><h3>Отговор веднага, 24/7</h3><p>Клиентът не чака до сутринта. Получава цена, работно време и адрес за секунди.</p></section>
-      <section class="card"><h3>Повече запитвания</h3><p>Чатът пита за име и телефон. Ти получаваш готов контакт, вместо изгубен посетител.</p></section>
-      <section class="card"><h3>По-малко едни и същи въпроси</h3><p>„Колко струва?“, „До колко работите?“, „Къде се намирате?“ — чатът ги поема вместо теб.</p></section>
+      <section class="card"><h3 data-en="Instant answers, 24/7">Отговор веднага, 24/7</h3><p data-en="Customers do not wait until morning. They get prices, opening hours and address in seconds.">Клиентът не чака до сутринта. Получава цена, работно време и адрес за секунди.</p></section>
+      <section class="card"><h3 data-en="More enquiries">Повече запитвания</h3><p data-en="The chat asks for name and phone. You get a ready contact instead of a lost visitor.">Чатът пита за име и телефон. Ти получаваш готов контакт, вместо изгубен посетител.</p></section>
+      <section class="card"><h3 data-en="Fewer repeated questions">По-малко едни и същи въпроси</h3><p data-en="&quot;How much is it?&quot;, &quot;When do you close?&quot;, &quot;Where are you?&quot; — the chat handles them for you.">„Колко струва?“, „До колко работите?“, „Къде се намирате?“ — чатът ги поема вместо теб.</p></section>
     </div>
 
-    <h2>Как работи</h2>
+    <h2 data-en="How it works">Как работи</h2>
     <ol>
-      <li>Даваш ми услугите, цените, работното време и адреса на бизнеса.</li>
-      <li>Настройвам чата с твоите данни и го слагаме на сайта ти.</li>
-      <li>Клиентите питат в чата, а ти получаваш запитванията с име и телефон.</li>
+      <li data-en="You give me your services, prices, opening hours and address.">Даваш ми услугите, цените, работното време и адреса на бизнеса.</li>
+      <li data-en="I set up the chat with your data and we add it to your website.">Настройвам чата с твоите данни и го слагаме на сайта ти.</li>
+      <li data-en="Customers ask in the chat, and you receive enquiries with name and phone.">Клиентите питат в чата, а ти получаваш запитванията с име и телефон.</li>
     </ol>
-    <p><strong>Честно:</strong> това демо отговаря с готови отговори за твоя бизнес. Свързването с истински AI модел е следващата стъпка и се уговаря отделно.</p>
+    <p data-en-html="&lt;strong&gt;Honestly:&lt;/strong&gt; this demo answers with prepared replies for your business. Connecting a real AI model is the next step and is arranged separately."><strong>Честно:</strong> това демо отговаря с готови отговори за твоя бизнес. Свързването с истински AI модел е следващата стъпка и се уговаря отделно.</p>
 
-    <h2 id="ceni">Цени</h2>
+    <h2 id="ceni" data-en="Pricing">Цени</h2>
     <div class="grid">
       <section class="card promo">
-        <span class="badge">Промо за първите 3 бизнеса</span>
-        <h3>Стартов пакет — промо</h3>
-        <p class="price">149 € <small>еднократно</small></p>
-        <p><strong>+ 39 €/месец</strong></p>
+        <span class="badge" data-en="Promo for the first 3 businesses">Промо за първите 3 бизнеса</span>
+        <h3 data-en="Starter package — promo">Стартов пакет — промо</h3>
+        <p class="price" data-en-html="€149 <small>one-time (≈ $159)</small>">149 € <small>еднократно</small></p>
+        <p data-en-html="<strong>+ €39/month (≈ $42/month)</strong>"><strong>+ 39 €/месец</strong></p>
         <ul>
-          <li>Чат на сайта с твоите услуги и цени</li>
-          <li>Събиране на име и телефон</li>
-          <li>Настройка и малки промени всеки месец</li>
+          <li data-en="Website chat with your services and prices">Чат на сайта с твоите услуги и цени</li>
+          <li data-en="Name and phone collection">Събиране на име и телефон</li>
+          <li data-en="Setup and small monthly updates">Настройка и малки промени всеки месец</li>
         </ul>
       </section>
       <section class="card">
-        <h3>Стартов пакет</h3>
-        <p class="price">249 € <small>еднократно</small></p>
-        <p><strong>+ 49 €/месец</strong></p>
+        <h3 data-en="Starter package">Стартов пакет</h3>
+        <p class="price" data-en-html="€249 <small>one-time (≈ $269)</small>">249 € <small>еднократно</small></p>
+        <p data-en-html="<strong>+ €49/month (≈ $53/month)</strong>"><strong>+ 49 €/месец</strong></p>
         <ul>
-          <li>Чат на сайта с твоите услуги и цени</li>
-          <li>Събиране на име и телефон</li>
-          <li>Настройка и малки промени всеки месец</li>
+          <li data-en="Website chat with your services and prices">Чат на сайта с твоите услуги и цени</li>
+          <li data-en="Name and phone collection">Събиране на име и телефон</li>
+          <li data-en="Setup and small monthly updates">Настройка и малки промени всеки месец</li>
         </ul>
       </section>
     </div>
-    <p>Искаш такъв чат за твоя бизнес? Пиши ми <a href="https://www.facebook.com/profile.php?id=61556804540593" target="_blank" rel="noopener">във Facebook (Nuretin Ali)</a> или <a href="https://www.instagram.com/nuri11111111/" target="_blank" rel="noopener">в Instagram (@nuri11111111)</a>: <strong>ЧАТБОТ</strong> — и ще ти покажа демо с твоите услуги и цени.</p>
+    <p data-en-html='Want a chat like this for your business? Message me <a href="https://www.facebook.com/profile.php?id=61556804540593" target="_blank" rel="noopener">on Facebook (Nuretin Ali)</a> or <a href="https://www.instagram.com/nuri11111111/" target="_blank" rel="noopener">on Instagram (@nuri11111111)</a>: <strong>CHATBOT</strong> — and I will show you a demo with your services and prices.'>Искаш такъв чат за твоя бизнес? Пиши ми <a href="https://www.facebook.com/profile.php?id=61556804540593" target="_blank" rel="noopener">във Facebook (Nuretin Ali)</a> или <a href="https://www.instagram.com/nuri11111111/" target="_blank" rel="noopener">в Instagram (@nuri11111111)</a>: <strong>ЧАТБОТ</strong> — и ще ти покажа демо с твоите услуги и цени.</p>
 
-    <h2>Пробвай демото</h2>
-    <p>Долу е примерен бизнес — барбършоп „Стил“ в Бургас. Натисни бутона <strong>„💬 Чат“</strong> долу вдясно и пробвай: „Колко струва подстригване?“, „До колко работите?“ или „Запази час“.</p>
+    <h2 data-en="Try the demo">Пробвай демото</h2>
+    <p data-en-html="Below is a sample business — Barbershop &quot;Stil&quot; in Burgas, Bulgaria. Tap the <strong>&quot;💬 Chat&quot;</strong> button at the bottom right and try: &quot;How much is a haircut?&quot;, &quot;When do you close?&quot; or &quot;Book appointment&quot;.">Долу е примерен бизнес — барбършоп „Стил“ в Бургас. Натисни бутона <strong>„💬 Чат“</strong> долу вдясно и пробвай: „Колко струва подстригване?“, „До колко работите?“ или „Запази час“.</p>
     <ul class="services">
-      <li><span>Мъжко подстригване</span><span><strong>25 лв.</strong></span></li>
-      <li><span>Подстригване + брада</span><span><strong>35 лв.</strong></span></li>
-      <li><span>Оформяне на брада</span><span><strong>15 лв.</strong></span></li>
-      <li><span>Детско подстригване</span><span><strong>20 лв.</strong></span></li>
+      <li><span data-en="Men's haircut">Мъжко подстригване</span><span><strong data-en="€13 (≈ $14)">25 лв.</strong></span></li>
+      <li><span data-en="Haircut + beard">Подстригване + брада</span><span><strong data-en="€18 (≈ $19)">35 лв.</strong></span></li>
+      <li><span data-en="Beard trim">Оформяне на брада</span><span><strong data-en="€8 (≈ $9)">15 лв.</strong></span></li>
+      <li><span data-en="Kids' haircut">Детско подстригване</span><span><strong data-en="€10 (≈ $11)">20 лв.</strong></span></li>
     </ul>
-    <p>Работно време: Понеделник – Събота, 09:00 – 19:00. Неделя: почивен ден.<br>
+    <p data-en-html="Opening hours: Monday – Saturday, 09:00 – 19:00. Sunday: closed.<br>Demo business contacts: Burgas, Bulgaria, 1 Aleksandrovska St. (sample address), +359 88 000 0000.">Работно време: Понеделник – Събота, 09:00 – 19:00. Неделя: почивен ден.<br>
     Контакти на демо бизнеса: гр. Бургас, ул. „Александровска“ 1 (примерен адрес), +359 88 000 0000.</p>
 
-    <h2>Чести въпроси</h2>
-    <details><summary>Това истински AI ли е?</summary><p>Демото отговаря с готови отговори за бизнеса — цени, работно време, адрес и запитвания. Свързването с истински AI модел е следваща стъпка.</p></details>
-    <details><summary>Трябва ли ми нов сайт?</summary><p>Не. Чатът се добавя към съществуващ сайт с няколко реда код.</p></details>
-    <details><summary>Къде отиват запитванията?</summary><p>В демото се пазят само в браузъра. За истински бизнес се настройва изпращане към имейл или друга система на собственика, със съгласие на клиента.</p></details>
-    <details><summary>За какъв бизнес става?</summary><p>Салон, барбършоп, магазин, студио, сервиз — всеки бизнес, който получава едни и същи въпроси от клиенти.</p></details>
+    <h2 data-en="Frequently asked questions">Чести въпроси</h2>
+    <details><summary data-en="Is this real AI?">Това истински AI ли е?</summary><p data-en="The demo answers with prepared replies — prices, opening hours, address and enquiries. Connecting a real AI model is the next step.">Демото отговаря с готови отговори за бизнеса — цени, работно време, адрес и запитвания. Свързването с истински AI модел е следваща стъпка.</p></details>
+    <details><summary data-en="Do I need a new website?">Трябва ли ми нов сайт?</summary><p data-en="No. The chat is added to your existing website with a few lines of code.">Не. Чатът се добавя към съществуващ сайт с няколко реда код.</p></details>
+    <details><summary data-en="Where do enquiries go?">Къде отиват запитванията?</summary><p data-en="In the demo they stay in the browser. For a real business they are sent to the owner's email or another system, with the customer's consent.">В демото се пазят само в браузъра. За истински бизнес се настройва изпращане към имейл или друга система на собственика, със съгласие на клиента.</p></details>
+    <details><summary data-en="What businesses is it for?">За какъв бизнес става?</summary><p data-en="Salons, barbershops, shops, studios, services — any business that gets the same customer questions every day.">Салон, барбършоп, магазин, студио, сервиз — всеки бизнес, който получава едни и същи въпроси от клиенти.</p></details>
 
-    <div class="note"><strong>Забележка:</strong> бизнесът, адресът и телефонът в демото са измислени примери.</div>
+    <div class="note" data-en-html="<strong>Note:</strong> the business, address and phone in this demo are fictional examples. Prices in USD are approximate."><strong>Забележка:</strong> бизнесът, адресът и телефонът в демото са измислени примери.</div>
   </main>
 
-  <footer>Чат за уебсайт на малък бизнес — демо от Nuretin Ali</footer>
+  <footer data-en="Website chat for small businesses — demo by Nuretin Ali">Чат за уебсайт на малък бизнес — демо от Nuretin Ali</footer>
+
+  <script>
+    // Език на демо страницата: ?lang=en или запазен избор; иначе BG.
+    // Widget-ът получава същия език през BUSINESS_CONFIG.language.
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var lang = params.get("lang") || localStorage.getItem("demo-lang") || "bg";
+      if (lang !== "en") lang = "bg";
+      document.documentElement.lang = lang;
+      window.BUSINESS_CONFIG = { language: lang };
+      if (lang === "en") {
+        document.title = "Website chatbot for small businesses | Answers customers 24/7";
+        document.querySelectorAll("[data-en]").forEach(function (el) { el.textContent = el.getAttribute("data-en"); });
+        document.querySelectorAll("[data-en-html]").forEach(function (el) { el.innerHTML = el.getAttribute("data-en-html"); });
+      }
+      document.getElementById("lang-bg").setAttribute("aria-pressed", lang === "bg" ? "true" : "false");
+      document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+      function setLang(next) {
+        localStorage.setItem("demo-lang", next);
+        location.search = "?lang=" + next;
+      }
+      document.getElementById("lang-bg").addEventListener("click", function () { setLang("bg"); });
+      document.getElementById("lang-en").addEventListener("click", function () { setLang("en"); });
+    })();
+  </script>
   <script src="widget.js"></script>
 </body>
 </html>
