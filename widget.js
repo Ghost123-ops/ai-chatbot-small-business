@@ -14,9 +14,18 @@
  * Без leadEndpoint заявката се пази само в localStorage (демо).
  * Никога не слагайте тайни ключове в браузъра.
  *
- * ВАЖНО: Това е демо без истински AI модел. Отговорите идват от
- * ключови думи и FAQ. Мястото, където по-късно се включва истински
- * AI API / Chatwoot, е функцията getBotReply() — виж README.md.
+ * ДВА РЕЖИМА:
+ * 1) Демо (за тест на потенциални клиенти): без apiBase — отговори
+ *    с ключови думи и FAQ, заявки само в localStorage.
+ * 2) Пълна версия v2: задайте преди скрипта
+ *      window.BUSINESS_CONFIG = {
+ *        apiBase: "https://вашия-сървър.example.com",
+ *        businessId: "barbershop-stil"
+ *      };
+ *    Тогава чатът минава през POST {apiBase}/api/chat (истински AI
+ *    на сървъра), а заявките — през POST {apiBase}/api/lead.
+ *    Ако сървърът не отговори, widget-ът сам минава на демо отговорите.
+ *    AI ключът стои само на сървъра, никога в браузъра. Виж DEPLOY.md.
  */
 (function () {
   "use strict";
@@ -37,6 +46,8 @@
       { name: "Детско подстригване", price: "20 лв." }
     ],
     leadEndpoint: "", // напр. "https://example.com/api/leads" — празно = само localStorage
+    apiBase: "", // v2: адрес на сървъра, напр. "https://chat.example.com" — празно = демо режим
+    businessId: "", // v2: кой бизнес обслужва този widget (от server/businesses.json)
     faq: [
       {
         keywords: ["паркинг", "паркира"],
@@ -59,7 +70,8 @@
     open: false,
     greeted: false,
     leadStep: null, // null | "name" | "phone"
-    lead: {}
+    lead: {},
+    history: [] // за AI сървъра: [{role:"user"|"assistant", content:"..."}]
   };
 
   function el(tag, className, text) {
@@ -89,10 +101,8 @@
   }
 
   /*
-   * Тук по-късно се включва истинският AI:
-   * вместо keyword логиката се прави fetch() към вашия сървър,
-   * който вика AI модела (ключът никога не стои в браузъра),
-   * или се използва Chatwoot като входяща кутия за човешки оператор.
+   * Локални (демо) отговори с ключови думи. В пълната версия v2
+   * те служат и като резервен вариант, ако сървърът не отговори.
    */
   function getBotReply(rawText) {
     var text = normalize(rawText);
@@ -194,6 +204,19 @@
         body: JSON.stringify(payload)
       }).catch(function () { /* локалното копие остава */ });
     }
+    // v2: заявката отива и към AI сървъра (/api/lead).
+    if (BUSINESS.apiBase && window.fetch) {
+      window.fetch(BUSINESS.apiBase.replace(/\/$/, "") + "/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: payload.name,
+          phone: payload.phone,
+          businessId: BUSINESS.businessId || undefined,
+          message: "Заявка за час от чата на сайта"
+        })
+      }).catch(function () { /* локалното копие остава */ });
+    }
     return payload;
   }
 
@@ -222,11 +245,40 @@
 
   function botRespond(userText) {
     var typing = addMessage("…", "bot");
-    setTimeout(function () {
-      var reply = getBotReply(userText);
-      typing.textContent = reply.text;
+    function show(text) {
+      typing.textContent = text;
       messagesEl.scrollTop = messagesEl.scrollHeight;
-    }, 450);
+      state.history.push({ role: "user", content: userText });
+      state.history.push({ role: "assistant", content: text });
+      if (state.history.length > 20) state.history = state.history.slice(-20);
+    }
+    // Запазването на час (име → телефон) винаги се води локално,
+    // за да стигне заявката сигурно до /api/lead.
+    var inLeadFlow = state.leadStep !== null ||
+      containsAny(normalize(userText), ["запази час", "запазване на час"]);
+    if (!BUSINESS.apiBase || !window.fetch || inLeadFlow) {
+      setTimeout(function () { show(getBotReply(userText).text); }, 450);
+      return;
+    }
+    // v2: истински AI през сървъра; при грешка — демо отговори.
+    window.fetch(BUSINESS.apiBase.replace(/\/$/, "") + "/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: userText,
+        history: state.history,
+        businessId: BUSINESS.businessId || undefined
+      })
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || !data.reply) throw new Error("празен отговор");
+        show(data.reply);
+      })
+      .catch(function () { show(getBotReply(userText).text); });
   }
 
   function handleUserText(text) {

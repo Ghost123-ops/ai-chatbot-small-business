@@ -163,3 +163,20 @@ Reel сценарий, имейл шаблон и описание за GitHub).
 
 Контакт: Facebook https://www.facebook.com/profile.php?id=61556804540593 | Instagram https://www.instagram.com/nuri11111111/
 Демо: https://ghost123-ops.github.io/ai-chatbot-small-business/
+
+## Версия 2 (пълна, с истински AI)
+
+- `server/` — малък Node.js сървър (без външни пакети, Node 18+):
+  `POST /api/chat` (AI през OpenAI-съвместим API, ключът стои само на
+  сървъра в `.env`), `POST /api/lead` (заявки име+телефон във файл и
+  по избор към webhook за имейл/Telegram/CRM), `GET /health`.
+- Един сървър обслужва много клиенти чрез `server/businesses.json`
+  и `businessId`. AI отговаря само с данните на бизнеса, на български,
+  и не измисля цени.
+- Без `AI_API_KEY` сървърът работи в демо режим с готовите keyword
+  отговори, за да се тества веднага.
+- Widget-ът минава на v2, когато се зададат
+  `window.BUSINESS_CONFIG.apiBase` и `businessId`. Без тях остава
+  демо режимът за тест на потенциални клиенти. Ако сървърът не
+  отговори, widget-ът сам минава на демо отговорите.
+- Пълни стъпки за пускане, цени и тест скрипт за клиенти: виж `DEPLOY.md`.

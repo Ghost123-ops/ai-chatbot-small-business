@@ -1,0 +1,4 @@
+.env
+server/.env
+server/leads.json
+node_modules/
