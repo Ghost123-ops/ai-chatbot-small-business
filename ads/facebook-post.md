@@ -2,7 +2,7 @@
 
 Профил: Nuretin Ali
 Предложен час: около 19:00 (пиков час на аудиторията)
-Преди публикуване: заменете [ЛИНК КЪМ ДЕМОТО] с истинския линк.
+Преди публикуване: заменете https://ghost123-ops.github.io/ai-chatbot-small-business/ с истинския линк.
 
 ---
 
@@ -19,9 +19,13 @@
 ✅ Настройка с твоите услуги и цени
 ✅ Малки промени всеки месец
 
-Виж демото тук: [ЛИНК КЪМ ДЕМОТО]
+Виж демото тук: https://ghost123-ops.github.io/ai-chatbot-small-business/
 Кодът е отворен и може да се види тук: https://github.com/Ghost123-ops/ai-chatbot-small-business
 
 Искаш такъв чат за твоя бизнес? Пиши ми на лично съобщение думата ЧАТБОТ и ще ти покажа как ще изглежда с твоите цени.
 
 #МалъкБизнес #AI #Чатбот #Бургас #СоциалниМрежи #Facebook #Instagram
+
+
+Контакт: Facebook https://www.facebook.com/profile.php?id=61556804540593 | Instagram https://www.instagram.com/nuri11111111/
+Демо: https://ghost123-ops.github.io/ai-chatbot-small-business/

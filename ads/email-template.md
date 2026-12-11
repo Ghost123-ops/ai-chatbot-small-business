@@ -23,3 +23,7 @@
 
 Поздрави,
 Нуретин
+
+
+Контакт: Facebook https://www.facebook.com/profile.php?id=61556804540593 | Instagram https://www.instagram.com/nuri11111111/
+Демо: https://ghost123-ops.github.io/ai-chatbot-small-business/

@@ -12,3 +12,7 @@
 
 Бележка: ако се слага линк стикер, да води към демото/GitHub:
 https://github.com/Ghost123-ops/ai-chatbot-small-business
+
+
+Контакт: Facebook https://www.facebook.com/profile.php?id=61556804540593 | Instagram https://www.instagram.com/nuri11111111/
+Демо: https://ghost123-ops.github.io/ai-chatbot-small-business/

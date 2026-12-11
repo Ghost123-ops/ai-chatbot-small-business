@@ -159,3 +159,7 @@ python3 -m http.server 8000
 
 Рекламни текстове за одобрение има в папка `ads/` (Facebook, Instagram, Story,
 Reel сценарий, имейл шаблон и описание за GitHub). Нищо от тях не е публикувано.
+
+
+Контакт: Facebook https://www.facebook.com/profile.php?id=61556804540593 | Instagram https://www.instagram.com/nuri11111111/
+Демо: https://ghost123-ops.github.io/ai-chatbot-small-business/
