@@ -9,6 +9,11 @@
  *   <script>window.BUSINESS_CONFIG = { name: "Моят бизнес", ... };</script>
  *   <script src="widget.js"></script>
  *
+ * Заявки (име+телефон): задайте window.BUSINESS_CONFIG.leadEndpoint
+ * с адрес на ВАШ сървър и заявката се праща с fetch POST (JSON).
+ * Без leadEndpoint заявката се пази само в localStorage (демо).
+ * Никога не слагайте тайни ключове в браузъра.
+ *
  * ВАЖНО: Това е демо без истински AI модел. Отговорите идват от
  * ключови думи и FAQ. Мястото, където по-късно се включва истински
  * AI API / Chatwoot, е функцията getBotReply() — виж README.md.
@@ -31,6 +36,7 @@
       { name: "Оформяне на брада", price: "15 лв." },
       { name: "Детско подстригване", price: "20 лв." }
     ],
+    leadEndpoint: "", // напр. "https://example.com/api/leads" — празно = само localStorage
     faq: [
       {
         keywords: ["паркинг", "паркира"],
@@ -166,23 +172,33 @@
   }
 
   function saveLead(lead) {
+    var payload = {
+      name: lead.name || "",
+      phone: lead.phone || "",
+      business: BUSINESS.name,
+      source: "website-chat-widget",
+      createdAt: new Date().toISOString()
+    };
+    // Винаги пазим локално копие за демото/при грешка в мрежата.
     try {
       var key = "ai-chatbot-leads";
       var leads = JSON.parse(localStorage.getItem(key) || "[]");
-      leads.push({
-        name: lead.name || "",
-        phone: lead.phone || "",
-        business: BUSINESS.name,
-        createdAt: new Date().toISOString()
-      });
+      leads.push(payload);
       localStorage.setItem(key, JSON.stringify(leads));
-    } catch (e) {
-      /* localStorage може да е недостъпен (напр. file:// в някои браузъри) */
+    } catch (e) { /* localStorage може да е недостъпен */ }
+    // Ако е зададен leadEndpoint, пращаме към сървъра на бизнеса.
+    if (BUSINESS.leadEndpoint && window.fetch) {
+      window.fetch(BUSINESS.leadEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(function () { /* локалното копие остава */ });
     }
+    return payload;
   }
 
   // ---------- UI ----------
-  var root, panel, messagesEl, inputEl;
+  var root, panel, messagesEl, inputEl, launcherEl;
 
   function addMessage(text, who) {
     var msg = el("div", "acw-msg acw-msg--" + who);
@@ -224,12 +240,14 @@
     state.open = typeof force === "boolean" ? force : !state.open;
     panel.classList.toggle("acw-panel--open", state.open);
     panel.setAttribute("aria-hidden", state.open ? "false" : "true");
+    if (launcherEl) launcherEl.setAttribute("aria-expanded", state.open ? "true" : "false");
     if (state.open && !state.greeted) {
       state.greeted = true;
       addMessage(BUSINESS.greeting, "bot");
       addQuickReplies();
     }
     if (state.open) inputEl.focus();
+    else if (launcherEl) launcherEl.focus();
   }
 
   function build() {
@@ -238,6 +256,8 @@
     panel = el("section", "acw-panel");
     panel.setAttribute("aria-label", "Чат с " + BUSINESS.name);
     panel.setAttribute("aria-hidden", "true");
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "false");
 
     var header = el("header", "acw-header");
     var titleWrap = el("div", "acw-header-text");
@@ -251,13 +271,19 @@
     header.appendChild(closeBtn);
 
     messagesEl = el("div", "acw-messages");
+    messagesEl.setAttribute("role", "log");
+    messagesEl.setAttribute("aria-live", "polite");
+    messagesEl.setAttribute("aria-label", "Съобщения в чата");
 
     var form = el("form", "acw-form");
     inputEl = el("input", "acw-input");
     inputEl.type = "text";
     inputEl.placeholder = "Напишете съобщение…";
-    inputEl.setAttribute("aria-label", "Съобщение");
+    inputEl.setAttribute("aria-label", "Напишете съобщение");
+    inputEl.setAttribute("autocomplete", "off");
+    inputEl.setAttribute("enterkeyhint", "send");
     var sendBtn = el("button", "acw-send", "Изпрати");
+    sendBtn.setAttribute("aria-label", "Изпрати съобщението");
     sendBtn.type = "submit";
     form.appendChild(inputEl);
     form.appendChild(sendBtn);
@@ -272,9 +298,15 @@
     panel.appendChild(form);
 
     var launcher = el("button", "acw-launcher", "💬 Чат");
+    launcherEl = launcher;
     launcher.type = "button";
     launcher.setAttribute("aria-label", "Отвори чата");
+    launcher.setAttribute("aria-haspopup", "dialog");
+    launcher.setAttribute("aria-expanded", "false");
     launcher.addEventListener("click", function () { togglePanel(); });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && state.open) togglePanel(false);
+    });
 
     root.appendChild(panel);
     root.appendChild(launcher);
@@ -288,5 +320,5 @@
   }
 
   // За тестове и бъдеща интеграция.
-  window.AIChatWidget = { getBotReply: getBotReply, BUSINESS: BUSINESS, _state: state };
+  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, BUSINESS: BUSINESS, _state: state };
 })();

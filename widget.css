@@ -141,3 +141,22 @@
     height: calc(100dvh - 96px);
   }
 }
+
+/* Достъпност и мобилни подобрения */
+.acw-launcher:focus-visible,
+.acw-close:focus-visible,
+.acw-quick-btn:focus-visible,
+.acw-send:focus-visible,
+.acw-input:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
+}
+.acw-root { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 480px) {
+  .acw-root { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .acw-input { font-size: 16px; } /* спира автоматичния zoom на iPhone */
+  .acw-launcher { padding: 14px 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acw-panel, .acw-launcher { transition: none; }
+}

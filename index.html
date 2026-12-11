@@ -3,74 +3,116 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Барбършоп „Стил“ — Бургас (демо сайт)</title>
-  <meta name="description" content="Демо страница на малък бизнес с вграден AI чат widget на български.">
-  <!-- Стиловете на чат widget-а -->
+  <title>Чатбот за уебсайт на малък бизнес | Отговаря на клиенти 24/7</title>
+  <meta name="description" content="Чат за сайта на малък бизнес: отговаря за цени, работно време и адрес и събира име и телефон за запитвания. Стартов пакет 249 € + 49 €/месец. Промо за първите клиенти: 149 € + 39 €/месец.">
+  <meta name="keywords" content="чатбот за бизнес, AI чатбот, чат за уебсайт, малък бизнес, Бургас, Facebook, Instagram">
+  <meta name="author" content="Nuretin Ali">
+  <meta name="robots" content="index, follow">
+  <!-- TODO: сменете с истинския адрес, когато демото се публикува -->
+  <link rel="canonical" href="https://github.com/Ghost123-ops/ai-chatbot-small-business">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="bg_BG">
+  <meta property="og:title" content="Клиентите ти питат вечер. Кой им отговаря?">
+  <meta property="og:description" content="Чат на сайта ти, който отговаря веднага за цени и работно време и ти праща запитвания с име и телефон. Промо за първите 3 бизнеса: 149 € + 39 €/месец.">
+  <meta property="og:url" content="https://github.com/Ghost123-ops/ai-chatbot-small-business">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Чатбот за уебсайт на малък бизнес">
+  <meta name="twitter:description" content="Отговори за клиенти 24/7 + запитвания с име и телефон. Стартов пакет 249 € + 49 €/месец.">
   <link rel="stylesheet" href="widget.css">
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      color: #1c2430;
-      background: #fafaf7;
-      line-height: 1.55;
-    }
-    header.hero {
-      background: #14532d;
-      color: #fff;
-      padding: 56px 20px 48px;
-      text-align: center;
-    }
-    header.hero h1 { margin: 0 0 8px; font-size: clamp(28px, 6vw, 42px); }
-    header.hero p { margin: 0; opacity: 0.9; font-size: 17px; }
-    main { max-width: 760px; margin: 0 auto; padding: 28px 20px 90px; }
-    h2 { margin: 30px 0 12px; font-size: 22px; }
-    .services { list-style: none; padding: 0; margin: 0; }
-    .services li {
-      display: flex; justify-content: space-between; gap: 16px;
-      padding: 12px 4px; border-bottom: 1px solid #e5e5dc;
-    }
-    .services .price { font-weight: 700; white-space: nowrap; }
-    .note {
-      background: #eef5ee; border: 1px solid #cfe3d2; border-radius: 12px;
-      padding: 14px 16px; margin-top: 26px; font-size: 14.5px;
-    }
-    footer { text-align: center; color: #6b7280; font-size: 13.5px; padding: 0 20px 28px; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:#1c2430; background:#fafaf7; line-height:1.55; }
+    header.hero { background:#14532d; color:#fff; padding:56px 20px 48px; text-align:center; }
+    header.hero h1 { margin:0 auto 12px; max-width:760px; font-size:clamp(28px,6vw,44px); line-height:1.15; }
+    header.hero p { margin:0 auto; max-width:680px; opacity:.94; font-size:17px; }
+    .cta { display:inline-block; margin-top:22px; background:#fff; color:#14532d; font-weight:700; text-decoration:none; padding:13px 22px; border-radius:999px; }
+    .cta:focus-visible, a:focus-visible { outline:3px solid #fbbf24; outline-offset:3px; }
+    main { max-width:820px; margin:0 auto; padding:28px 20px 96px; }
+    h2 { margin:34px 0 12px; font-size:24px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+    .card { background:#fff; border:1px solid #e5e5dc; border-radius:14px; padding:18px; }
+    .card h3 { margin:0 0 8px; font-size:18px; }
+    .price { font-size:30px; font-weight:800; color:#14532d; }
+    .promo { border:2px solid #14532d; }
+    .badge { display:inline-block; background:#dcfce7; color:#14532d; font-weight:700; border-radius:999px; padding:3px 10px; font-size:13px; }
+    .services { list-style:none; padding:0; margin:0; }
+    .services li { display:flex; justify-content:space-between; gap:16px; padding:12px 4px; border-bottom:1px solid #e5e5dc; }
+    .note { background:#eef5ee; border:1px solid #cfe3d2; border-radius:12px; padding:14px 16px; margin-top:26px; font-size:14.5px; }
+    details { background:#fff; border:1px solid #e5e5dc; border-radius:12px; padding:14px 16px; margin:10px 0; }
+    summary { font-weight:700; cursor:pointer; }
+    footer { text-align:center; color:#6b7280; font-size:13.5px; padding:0 20px 28px; }
   </style>
 </head>
 <body>
   <header class="hero">
-    <h1>Барбършоп „Стил“</h1>
-    <p>Мъжко подстригване и бръснене в Бургас</p>
+    <h1>Клиентите ти питат вечер. Кой им отговаря?</h1>
+    <p>Чат на сайта ти, който отговаря веднага за цени, работно време и адрес — и събира име и телефон, за да не губиш запитвания.</p>
+    <a class="cta" href="#ceni">Виж цената и пробвай демото ↓</a>
   </header>
 
   <main>
-    <h2>Услуги и цени</h2>
-    <ul class="services">
-      <li><span>Мъжко подстригване</span><span class="price">25 лв.</span></li>
-      <li><span>Подстригване + брада</span><span class="price">35 лв.</span></li>
-      <li><span>Оформяне на брада</span><span class="price">15 лв.</span></li>
-      <li><span>Детско подстригване</span><span class="price">20 лв.</span></li>
-    </ul>
-
-    <h2>Работно време</h2>
-    <p>Понеделник – Събота: 09:00 – 19:00<br>Неделя: почивен ден</p>
-
-    <h2>Контакти</h2>
-    <p>гр. Бургас, ул. „Александровска“ 1 (примерен адрес)<br>
-    Телефон: +359 88 000 0000</p>
-
-    <div class="note">
-      <strong>Това е демо.</strong> Натиснете бутона <strong>„💬 Чат“</strong> долу вдясно и
-      пробвайте: „Колко струва подстригване?“, „До колко работите?“ или „Запази час“.
-      Бизнесът, адресът и телефонът са измислени примери.
+    <h2>Какво печели бизнесът ти</h2>
+    <div class="grid">
+      <section class="card"><h3>Отговор веднага, 24/7</h3><p>Клиентът не чака до сутринта. Получава цена, работно време и адрес за секунди.</p></section>
+      <section class="card"><h3>Повече запитвания</h3><p>Чатът пита за име и телефон. Ти получаваш готов контакт, вместо изгубен посетител.</p></section>
+      <section class="card"><h3>По-малко едни и същи въпроси</h3><p>„Колко струва?“, „До колко работите?“, „Къде се намирате?“ — чатът ги поема вместо теб.</p></section>
     </div>
+
+    <h2>Как работи</h2>
+    <ol>
+      <li>Даваш ми услугите, цените, работното време и адреса на бизнеса.</li>
+      <li>Настройвам чата с твоите данни и го слагаме на сайта ти.</li>
+      <li>Клиентите питат в чата, а ти получаваш запитванията с име и телефон.</li>
+    </ol>
+    <p><strong>Честно:</strong> това демо отговаря с готови отговори за твоя бизнес. Свързването с истински AI модел е следващата стъпка и се уговаря отделно.</p>
+
+    <h2 id="ceni">Цени</h2>
+    <div class="grid">
+      <section class="card promo">
+        <span class="badge">Промо за първите 3 бизнеса</span>
+        <h3>Стартов пакет — промо</h3>
+        <p class="price">149 € <small>еднократно</small></p>
+        <p><strong>+ 39 €/месец</strong></p>
+        <ul>
+          <li>Чат на сайта с твоите услуги и цени</li>
+          <li>Събиране на име и телефон</li>
+          <li>Настройка и малки промени всеки месец</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h3>Стартов пакет</h3>
+        <p class="price">249 € <small>еднократно</small></p>
+        <p><strong>+ 49 €/месец</strong></p>
+        <ul>
+          <li>Чат на сайта с твоите услуги и цени</li>
+          <li>Събиране на име и телефон</li>
+          <li>Настройка и малки промени всеки месец</li>
+        </ul>
+      </section>
+    </div>
+    <p>Искаш такъв чат за твоя бизнес? Пиши ми във Facebook или Instagram: <strong>ЧАТБОТ</strong> — и ще ти покажа демо с твоите услуги и цени.</p>
+
+    <h2>Пробвай демото</h2>
+    <p>Долу е примерен бизнес — барбършоп „Стил“ в Бургас. Натисни бутона <strong>„💬 Чат“</strong> долу вдясно и пробвай: „Колко струва подстригване?“, „До колко работите?“ или „Запази час“.</p>
+    <ul class="services">
+      <li><span>Мъжко подстригване</span><span><strong>25 лв.</strong></span></li>
+      <li><span>Подстригване + брада</span><span><strong>35 лв.</strong></span></li>
+      <li><span>Оформяне на брада</span><span><strong>15 лв.</strong></span></li>
+      <li><span>Детско подстригване</span><span><strong>20 лв.</strong></span></li>
+    </ul>
+    <p>Работно време: Понеделник – Събота, 09:00 – 19:00. Неделя: почивен ден.<br>
+    Контакти на демо бизнеса: гр. Бургас, ул. „Александровска“ 1 (примерен адрес), +359 88 000 0000.</p>
+
+    <h2>Чести въпроси</h2>
+    <details><summary>Това истински AI ли е?</summary><p>Демото отговаря с готови отговори за бизнеса — цени, работно време, адрес и запитвания. Свързването с истински AI модел е следваща стъпка.</p></details>
+    <details><summary>Трябва ли ми нов сайт?</summary><p>Не. Чатът се добавя към съществуващ сайт с няколко реда код.</p></details>
+    <details><summary>Къде отиват запитванията?</summary><p>В демото се пазят само в браузъра. За истински бизнес се настройва изпращане към имейл или друга система на собственика, със съгласие на клиента.</p></details>
+    <details><summary>За какъв бизнес става?</summary><p>Салон, барбършоп, магазин, студио, сервиз — всеки бизнес, който получава едни и същи въпроси от клиенти.</p></details>
+
+    <div class="note"><strong>Забележка:</strong> бизнесът, адресът и телефонът в демото са измислени примери.</div>
   </main>
 
-  <footer>Демо страница за AI чат widget за малък бизнес</footer>
-
-  <!-- Вграждане на чат widget-а: само този ред е нужен в истински сайт -->
+  <footer>Чат за уебсайт на малък бизнес — демо от Nuretin Ali</footer>
   <script src="widget.js"></script>
 </body>
 </html>
