@@ -1,1 +1,0 @@
-{"description":"Сървър за AI чатбот за малък бизнес (v2, пълна версия)","engines":{"node":">=18"},"main":"server.js","name":"ai-chatbot-server","private":true,"scripts":{"start":"node server.js"},"version":"2.0.0"}
