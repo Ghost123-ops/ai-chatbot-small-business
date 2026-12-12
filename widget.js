@@ -255,10 +255,9 @@
     if (state.leadStep === "phone") {
       state.lead.phone = rawText.trim();
       state.leadStep = null;
-      saveLead(state.lead);
-      var name = state.lead.name;
+      var leadCopy = {name: state.lead.name, phone: state.lead.phone};
       state.lead = {};
-      return { text: t("booked", { name: name }) };
+      return { text: t("booked", { name: leadCopy.name }), lead: leadCopy };
     }
 
     // FAQ от конфигурацията.
@@ -351,7 +350,12 @@
     var inLeadFlow = state.leadStep !== null ||
       containsAny(normalize(userText), BOOK_WORDS);
     if (!BUSINESS.apiBase || !window.fetch || inLeadFlow) {
-      setTimeout(function () { show(getBotReply(userText).text); }, 450);
+      setTimeout(function () {
+        var r = getBotReply(userText);
+        if (r.lead) {
+          saveLead(r.lead).then(function(){ show(r.text); }).catch(function(){ show("Заявката не беше изпратена. Моля, опитайте отново или се обадете. / Request failed, please retry."); state.leadStep="name"; });
+        } else show(r.text);
+      }, 450);
       return;
     }
     // v2: истински AI през сървъра; при грешка — демо отговори.
