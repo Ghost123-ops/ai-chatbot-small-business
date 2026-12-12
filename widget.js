@@ -303,13 +303,7 @@
       source: "website-chat-widget",
       createdAt: new Date().toISOString()
     };
-    // Винаги пазим локално копие за демото/при грешка в мрежата.
-    try {
-      var key = "ai-chatbot-leads";
-      var leads = JSON.parse(localStorage.getItem(key) || "[]");
-      leads.push(payload);
-      localStorage.setItem(key, JSON.stringify(leads));
-    } catch (e) { /* localStorage може да е недостъпен */ }
+    // Не пазим име/телефон в браузъра.
     // Ако е зададен leadEndpoint, пращаме към сървъра на бизнеса.
     if (BUSINESS.leadEndpoint && window.fetch) {
       window.fetch(BUSINESS.leadEndpoint, {
