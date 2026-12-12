@@ -63,7 +63,7 @@ are given in the customer's language.
   understand free conversation yet.
 - **Full version (`server/`):** a small Node.js server (no external packages,
   Node 18+) that connects the widget to a **real AI model** through any
-  Google Gemini AI (OpenAI-compatible API). The API key stays on the server, never in the
+  Google Gemini AI. The API key stays on the server, never in the
   browser. The AI answers strictly from the business data and never invents
   prices. One server serves many clients via `server/businesses.json` and
   `businessId`. Without an AI key the server falls back to the demo answers,
@@ -129,7 +129,7 @@ it automatically falls back to the demo answers. Leads without a
 
 ## Roadmap — upcoming AI upgrades
 
-- 🤖 **Real AI model** connected by default (Google Gemini, OpenAI-compatible; answers only
+- 🤖 **Real AI model** connected by default (Google Gemini; answers only
   from business data, in the customer's language)
 - 🎙️ **Voice** — customers talk to the chat, the chat talks back
 - 💬 **WhatsApp / Instagram / Messenger** — the same assistant in the channels
