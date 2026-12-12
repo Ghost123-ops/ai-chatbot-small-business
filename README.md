@@ -41,8 +41,8 @@ are given in the customer's language.
 
 | Package | Price |
 |---|---|
-| **Starter** — website chat with your services & prices, name+phone lead capture, setup, small monthly changes | **€249 one-time + €49/month** (≈ $269 + $53/month) |
-| **Promo for the first 3 businesses** (in exchange for a testimonial) | **€149 one-time + €39/month** (≈ $159 + $42/month) |
+| **Starter** — website chat with your services & prices, name+phone lead capture, setup, small monthly changes | **€99 one-time + €29/month** (≈ $269 + $53/month) |
+| **Promo for the first 3 businesses** (in exchange for a testimonial) | **Pilot €0, then €29/month · AI €149 + €49/month** (≈ $159 + $42/month) |
 
 ## How it works
 
@@ -160,7 +160,6 @@ it automatically falls back to the demo answers. Leads without a
   готови отговори по ключови думи, за тест пред клиенти.
 - **Пълна версия:** `server/` свързва чата с истински AI модел (ключът стои
   само на сървъра); AI отговаря само с данните на бизнеса и не измисля цени.
-- **Цени:** стартов пакет 249 € + 49 €/месец; промо за първите 3 бизнеса
-  149 € + 39 €/месец.
+- **Цени:** пилот 0 €, после 29 €/месец; стандарт 99 € + 29 €/месец; AI 149 € + 49 €/месец.
 - **Предстои:** истински AI по подразбиране, глас, WhatsApp/Instagram/
   Messenger, календар със свободни часове, плащания, анализи и CRM.
