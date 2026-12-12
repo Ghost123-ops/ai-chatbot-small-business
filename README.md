@@ -163,3 +163,8 @@ it automatically falls back to the demo answers. Leads without a
 - **Цени:** пилот 0 €, после 29 €/месец; стандарт 99 € + 29 €/месец; AI 149 € + 49 €/месец.
 - **Предстои:** истински AI по подразбиране, глас, WhatsApp/Instagram/
   Messenger, календар със свободни часове, плащания, анализи и CRM.
+
+
+## Architecture
+
+Public frontend/demo in this repo. Production backend is privately hosted on Contabo (not in public repo), uses Google Gemini server-side, n8n + Telegram for leads, Stripe payment links for Standard/AI.

@@ -195,7 +195,7 @@
     ? BUSINESS.greeting : t("greeting");
 
 
-  var state = {
+  var leadSubmitting=false; var state = {
     open: false,
     greeted: false,
     leadStep: null, // null | "name" | "phone"
@@ -219,8 +219,14 @@
   }
 
   function containsAny(text, words) {
-    return words.some(function (w) { return text.indexOf(w) !== -1; });
+    return words.some(function (w) {
+      if (w === "book" || w === "booking" || w === "appointment" || w === "reserve") {
+        return new RegExp("(^|[^a-z])" + w + "([^a-z]|$)").test(text);
+      }
+      return text.indexOf(w) !== -1;
+    });
   }
+  function isBooking(text){ return containsAny(text, BOOK_WORDS); }
 
   function servicesText() {
     var lines = BUSINESS.services.map(function (s) {
@@ -296,37 +302,16 @@
   }
 
   function saveLead(lead) {
-    var payload = {
-      name: lead.name || "",
-      phone: lead.phone || "",
-      business: BUSINESS.name,
-      source: "website-chat-widget",
-      createdAt: new Date().toISOString()
-    };
-    // Не пазим име/телефон в браузъра.
-    // Ако е зададен leadEndpoint, пращаме към сървъра на бизнеса.
-    if (BUSINESS.leadEndpoint && window.fetch) {
-      window.fetch(BUSINESS.leadEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      }).catch(function () { /* локалното копие остава */ });
-    }
-    // v2: заявката отива и към AI сървъра (/api/lead).
-    if (BUSINESS.apiBase && !BUSINESS.leadEndpoint && window.fetch) {
-      window.fetch(BUSINESS.apiBase.replace(/\/$/, "") + "/api/lead", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: payload.name,
-          phone: payload.phone,
-          businessId: BUSINESS.businessId || undefined,
-          message: t("leadMessage"),
-          language: LANG
-        })
-      }).catch(function () { /* локалното копие остава */ });
-    }
-    return payload;
+    if (leadSubmitting) return Promise.reject(new Error("duplicate"));
+    var name=(lead.name||"").trim(), phone=(lead.phone||"").trim();
+    if (name.length<2 || phone.replace(/[^0-9+]/g,"").length<7) return Promise.reject(new Error("validation"));
+    leadSubmitting=true;
+    var url = BUSINESS.leadEndpoint || (BUSINESS.apiBase ? BUSINESS.apiBase.replace(/\/$/,"")+"/api/lead" : "");
+    if (!url || !window.fetch) { leadSubmitting=false; return Promise.reject(new Error("no endpoint")); }
+    var payload = BUSINESS.leadEndpoint ? {name:name,phone:phone,business:BUSINESS.name,source:"website-chat-widget",createdAt:new Date().toISOString()} : {name:name,phone:phone,businessId:BUSINESS.businessId||undefined,message:t("leadMessage"),language:LANG};
+    return window.fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+      .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r; })
+      .finally(function(){ leadSubmitting=false; });
   }
 
   // ---------- UI ----------
