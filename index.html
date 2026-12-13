@@ -133,7 +133,7 @@
       var lang = params.get("lang") || saved || "bg";
       if (lang !== "en") lang = "bg";
       document.documentElement.lang = lang;
-      window.BUSINESS_CONFIG = { language: lang, apiBase: "https://vmi3549273.contaboserver.net", businessId: "barbershop-stil", leadEndpoint: "https://vmi3549273.contaboserver.net/n8n/webhook/chatbot-lead" };
+      window.BUSINESS_CONFIG = { language: lang, workingHours: "Понеделник – Събота, 09:00 – 19:00. Неделя: почивен ден.", apiBase: "https://vmi3549273.contaboserver.net", businessId: "barbershop-stil", leadEndpoint: "https://vmi3549273.contaboserver.net/n8n/webhook/chatbot-lead" };
       if (lang === "en") {
         document.title = "Website chatbot for small businesses | Answers customers 24/7";
         document.querySelectorAll("[data-en]").forEach(function (el) { el.textContent = el.getAttribute("data-en"); });
