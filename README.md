@@ -102,7 +102,7 @@ No backend code is included in this public repo.
     workingHours: "Mon – Fri: 09:00 – 18:00",
     // Full version (private backend):
     apiBase: "https://your-server.example.com",
-    businessId: "my-salon",
+    businessId: "my-salon", language: "en", market: "en", chatTimeoutMs: 20000,
     leadEndpoint: "https://your-server.example.com/api/lead"
     // services and faq — see config.example.json
   };
@@ -128,8 +128,8 @@ Config notes:
   demo (`language: "ko"`) sends its Korean name, address, ₩ services and FAQ
   to the AI context client-side; the backend may use it or ignore it.
 
-Without `apiBase` the widget runs in demo mode. If the server is unreachable,
-it automatically falls back to the demo answers. Leads without a
+Without `apiBase` Volt AI Chatbot runs in demo mode. If Gemini times out (`chatTimeoutMs`, default 20s) or returns an error, it shows a clear `aiError` message in the customer's language (8 languages) instead of a silent fallback:
+no silent demo fallback. Leads without a
 `leadEndpoint` are stored only in the browser's `localStorage` (demo).
 
 ## Files
@@ -140,7 +140,8 @@ it automatically falls back to the demo answers. Leads without a
 | `widget.js` | Volt AI Chatbot logic — one file, no libraries, greeting + aiError in 8 languages, lead language/businessId/market, Gemini timeout |
 | `widget.css` | Chat styles, mobile-friendly, accessible |
 | `config.example.json` | Example business data structure |
-| `privacy.html` | Volt AI Chatbot privacy policy (BG/EN/한국어) |
+| `privacy.html` | Volt AI Chatbot privacy policy (BG/EN/한국어) | 
+| `tests.html` | Browser tests: Volt greeting/aiError in 8 languages, lead language/businessId/market, Gemini timeout/error, SEO meta BG/EN/KO (serve over HTTP and open) |
 
 The production backend is private and is not part of this repo.
 
