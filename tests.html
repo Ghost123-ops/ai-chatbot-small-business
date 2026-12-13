@@ -66,14 +66,14 @@ window.BUSINESS_CONFIG = {
 
   // 1) Lead webhook payload
   stubFetch(function () { return okJson({}); });
-  W.saveLead("Test User", "+359881234567").then(function () {
+  Promise.resolve(W.saveLead({ name: "Test User", phone: "+359881234567" })).then(function () {
     check("lead webhook called", calls.length === 1 && /example\.test\/webhook/.test(calls[0].url));
     leadFields("lead webhook", calls[0] && calls[0].body);
     // 2) /api/lead payload
     calls = [];
     W.BUSINESS.leadEndpoint = "";
     W.BUSINESS.apiBase = "https://example.test";
-    return W.saveLead("Test User", "+359881234567");
+    return Promise.resolve(W.saveLead({ name: "Test User", phone: "+359881234567" }));
   }).then(function () {
     check("/api/lead called", calls.length === 1 && /\/api\/lead$/.test(calls[0].url));
     leadFields("/api/lead", calls[0] && calls[0].body);
