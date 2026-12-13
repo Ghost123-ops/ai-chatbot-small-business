@@ -208,12 +208,12 @@
       leadMessage: "Заявка на запись из чата сайта" }, ko:{greeting:"안녕하세요! {name}의 가상 도우미입니다. 가격, 영업시간, 예약에 대해 도와드릴 수 있습니다. 무엇을 알고 싶으신가요?", quick:["가격","영업시간","예약하기","주소"], placeholder:"메시지를 입력하세요…", send:"보내기", subtitle:"보통 바로 답변드립니다", launcher:"💬 채팅", openChat:"채팅 열기", closeChat:"채팅 닫기", chatWith:"{name} 채팅", messages:"채팅 메시지", askName:"네, 기꺼이 도와드리겠습니다! 예약을 위해 먼저 성함을 알려 주세요.", askPhone:"감사합니다, {name}님! 확인을 위해 어떤 전화번호로 연락드리면 될까요? (+82 10-1234-5678 형식도 가능합니다)", booked:"완료했습니다, {name}님! 요청을 저장했습니다. 확인을 위해 전화드리겠습니다.[[ 급하시면 {phone}(으)로 전화해 주세요.]]", services:"서비스와 가격은 다음과 같습니다:", hours:"영업시간:", address:"주소는 다음과 같습니다: {address}", phone:"{phone}(으)로 전화하실 수 있습니다.", human:"네, 물론입니다. 담당자가 연락드리겠습니다.[[ {phone}(으)로 전화하셔도 됩니다.]] 성함을 알려 주시겠어요?", thanks:"천만에요! 다른 궁금한 점이 있으시면 편하게 물어보세요.", fallback:"죄송합니다. 잘 이해하지 못했습니다. 가격, 영업시간, 주소, 예약에 대해 도와드릴 수 있습니다. 담당자의 전화를 원하시면 \"예약하기\"라고 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", leadFailed:"전송에 실패했습니다. 전화번호를 다시 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", consent:"전화번호를 입력하시면 {business}에서 이 요청과 관련해 연락드리는 데 동의하시는 것입니다.", badPhone:"전화번호를 확인할 수 없습니다. +82 10-1234-5678처럼 최소 7자리 숫자로 입력하시거나 \"취소\"라고 입력해 주세요.", cancelled:"알겠습니다. 요청을 취소했습니다. 다른 궁금한 점이 있으시면 물어보세요.", leadMessage:"웹사이트 채팅을 통한 예약 요청"}
   };
 
-  function detectLanguage() {
+  /* Език: config > браузър (напр. ko-KR -> ko) > страница > en. */ function detectLanguage() {
     var candidates = [
       BUSINESS.language,
-      document.documentElement && document.documentElement.lang,
       navigator.language,
-      (navigator.languages && navigator.languages[0])
+      (navigator.languages && navigator.languages[0]) || "",
+      document.documentElement && document.documentElement.lang
     ];
     for (var i = 0; i < candidates.length; i++) {
       var code = String(candidates[i] || "").toLowerCase().slice(0, 2);
