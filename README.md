@@ -34,8 +34,8 @@ and forwards the lead to the owner.
 
 Volt AI Chatbot speaks **Bulgarian, English, German, Spanish, French, Turkish, Russian and
 Korean** — greeting, quick buttons, booking questions and fallback messages.
-Language is auto-detected (page language → browser language → English) and can
-be forced with `window.BUSINESS_CONFIG = { language: "ko" }`. In demo mode the
+Language is auto-detected (`language` in config → browser language → page `<html lang>` → English) and can
+be forced with `window.BUSINESS_CONFIG = { language: "ko" }` — set it explicitly on single-language client sites, otherwise a visitor with an English browser will get English. In demo mode the
 keyword matching understands all eight languages; with the AI backend, answers
 are given in the customer's language.
 
