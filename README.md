@@ -9,6 +9,7 @@ name and phone number so the business never loses the enquiry.
 **▶ Live demo:** https://ghost123-ops.github.io/ai-chatbot-small-business/
 (BG/EN/한국어 toggle at the top, or add `?lang=en` / `?lang=ko` — the Korean
 version loads Korean demo business data: name, Seoul address, services in ₩ and FAQ)
+**YouTube:** https://www.youtube.com/@Nuri230
 
 ## Who is it for?
 
