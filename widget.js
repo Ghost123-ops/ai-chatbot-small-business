@@ -307,13 +307,20 @@
     "abbrechen", "stopp", "cancelar", "annuler", "iptal", "отмена", "отменить"];
   // Въпрос за работно време: отговаря се винаги локално от
   // BUSINESS.workingHours (в getBotReply), без AI/сървърна заявка.
-  var HOURS_WORDS = ["работно време", "до колко часа работите", "до колко", "работи",
-    "отваря", "затваря", "в колко часа", "колко часа", "кога работ", "отворено",
-    "затворено", "от колко", "opening hours", "open", "close", "hours",
-    "öffnungszeiten", "offen", "geöffnet", "horario", "abierto", "horaires",
-    "ouvert", "çalışma saatleri", "açık", "what time", "when do you", "wann",
-    "a qué hora", "quelle heure", "saat kaçta", "часы работы", "открыто",
-    "работаете", "во сколько", "до скольки"];
+  var HOURS_WORDS = [
+    // само фрази за работно време; голи думи като "работи", "open", "close",
+    // "до колко" хващаха въпроси като "как работи чатът" и "до колко дни е валиден ваучерът"
+    "работно време", "до колко часа", "до колко работите", "до колко е отворено",
+    "в колко часа", "колко часа работите", "кога работите", "кога отваряте", "кога затваряте",
+    "отваряте", "затваряте", "отворено ли", "работите ли в неделя", "работите ли в събота",
+    "opening hours", "opening times", "business hours", "closing time", "what time do you",
+    "when do you open", "when do you close", "are you open",
+    "öffnungszeiten", "wann öffnet", "wann schließt", "wann habt ihr geöffnet", "wann haben sie geöffnet",
+    "horario", "a qué hora abren", "a qué hora cierran", "a que hora abren", "a que hora cierran",
+    "horaires", "quelle heure", "à quelle heure", "heures d'ouverture",
+    "çalışma saatleri", "saat kaçta", "kaçta açıl", "kaçta kapan",
+    "часы работы", "график работы", "режим работы", "во сколько", "до скольки", "когда работаете"
+  ];
   var PHONE_MAX_TRIES = 3;
 
   function wantsBooking(text) { return hasWord(normalize(text), BOOK_WORDS); }
