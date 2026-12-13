@@ -1,6 +1,6 @@
 # AI Chat Widget for Small Businesses
 
-A lightweight, embeddable website chat for small businesses — in **7 languages**.
+A lightweight, embeddable website chat for small businesses — in **8 languages**.
 Customers tap the chat button, ask about prices, opening hours and address, or
 book an appointment, and get an instant answer — even at 23:00, when nobody is
 at the phone. When a customer wants an appointment, the chat collects their
@@ -30,11 +30,11 @@ and forwards the lead to the owner.
 
 ## Languages
 
-The widget speaks **Bulgarian, English, German, Spanish, French, Turkish and
-Russian** — greeting, quick buttons, booking questions and fallback messages.
+The widget speaks **Bulgarian, English, German, Spanish, French, Turkish, Russian and
+Korean** — greeting, quick buttons, booking questions and fallback messages.
 Language is auto-detected (page language → browser language → English) and can
 be forced with `window.BUSINESS_CONFIG = { language: "en" }`. In demo mode the
-keyword matching understands all seven languages; with the AI server, answers
+keyword matching understands all eight languages; with the AI server, answers
 are given in the customer's language.
 
 ## Pricing
@@ -134,7 +134,7 @@ it automatically falls back to the demo answers. Leads without a
 | File | What it is |
 |---|---|
 | `index.html` | Sales/demo page (BG/EN) with the chat embedded |
-| `widget.js` | Chat logic — one file, no libraries, 7 languages |
+| `widget.js` | Chat logic — one file, no libraries, 8 languages |
 | `widget.css` | Chat styles, mobile-friendly, accessible |
 | `config.example.json` | Example business data structure |
 | `server/` | Node.js AI server (multi-client), Dockerfile, cloud-init |
@@ -164,7 +164,7 @@ it automatically falls back to the demo answers. Leads without a
 
 ## Накратко на български
 
-Лек чат за уебсайт на малък бизнес на 7 езика (bg, en, de, es, fr, tr, ru).
+Лек чат за уебсайт на малък бизнес на 8 езика (bg, en, de, es, fr, tr, ru, ko).
 Отговаря веднага за цени, работно време и адрес и събира име и телефон за
 запитвания и часове — заявките стигат до собственика (имейл/Telegram/CRM).
 Става за салон, барбършоп, магазин, ресторант, автосервиз, клиника, хотел,
