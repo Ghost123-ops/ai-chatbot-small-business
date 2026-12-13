@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volt AI Chatbot — tests</title>
+<link rel="stylesheet" href="widget.css">
+<style>body{font-family:system-ui,sans-serif;margin:2rem;line-height:1.5}.pass{color:#137333}.fail{color:#b3261e;font-weight:600}</style>
+</head>
+<body>
+<h1>Volt AI Chatbot — tests</h1>
+<p>Serve the repo over HTTP (e.g. <code>python3 -m http.server</code>) and open this page. Results appear below; the summary is also in <code>window.__TEST_RESULTS__</code>.</p>
+<ul id="results"></ul>
+<p id="summary">Running…</p>
+<script>
+window.BUSINESS_CONFIG = {
+  name: "Test Business", phone: "+359 88 123 4567", language: "ko", market: "kr",
+  businessId: "test-business", leadEndpoint: "https://example.test/webhook",
+  services: [], faq: []
+};
+</script>
+<script src="widget.js"></script>
+<script>
+(function () {
+  var results = [];
+  function check(name, ok, detail) {
+    results.push({ name: name, ok: !!ok, detail: detail || "" });
+    var li = document.createElement("li");
+    li.className = ok ? "pass" : "fail";
+    li.textContent = (ok ? "PASS " : "FAIL ") + name + (detail ? " — " + detail : "");
+    document.getElementById("results").appendChild(li);
+  }
+  function finish() {
+    var failed = results.filter(function (r) { return !r.ok; }).length;
+    document.getElementById("summary").textContent =
+      results.length + " checks, " + failed + " failed";
+    window.__TEST_RESULTS__ = { total: results.length, failed: failed, results: results };
+  }
+  var W = window.AIChatWidget;
+  var LANGS = ["bg", "en", "de", "es", "fr", "tr", "ru", "ko"];
+  check("widget exports AIChatWidget", !!W);
+  LANGS.forEach(function (lang) {
+    var s = (W && W.I18N && W.I18N[lang]) || {};
+    check(lang + " greeting is Volt AI Chatbot", /Volt AI Chatbot/.test(s.greeting || ""), s.greeting);
+    check(lang + " aiError mentions Gemini", /Gemini/.test(s.aiError || ""), s.aiError);
+  });
+  check("language from config", W.language === "ko", W.language);
+  check("market() from config", W.market() === "kr", W.market());
+
+  var calls = [];
+  var realFetch = window.fetch;
+  function stubFetch(handler) {
+    window.fetch = function (url, opts) {
+      calls.push({ url: String(url), opts: opts || {}, body: opts && opts.body ? JSON.parse(opts.body) : null });
+      return handler(url, opts || {});
+    };
+  }
+  function okJson(data) {
+    return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(data || {}); } });
+  }
+  function leadFields(label, body) {
+    check(label + " includes language", body && body.language === "ko", JSON.stringify(body));
+    check(label + " includes businessId", body && body.businessId === "test-business");
+    check(label + " includes market", body && body.market === "kr");
+  }
+
+  // 1) Lead webhook payload
+  stubFetch(function () { return okJson({}); });
+  W.saveLead("Test User", "+359881234567").then(function () {
+    check("lead webhook called", calls.length === 1 && /example\.test\/webhook/.test(calls[0].url));
+    leadFields("lead webhook", calls[0] && calls[0].body);
+    // 2) /api/lead payload
+    calls = [];
+    W.BUSINESS.leadEndpoint = "";
+    W.BUSINESS.apiBase = "https://example.test";
+    return W.saveLead("Test User", "+359881234567");
+  }).then(function () {
+    check("/api/lead called", calls.length === 1 && /\/api\/lead$/.test(calls[0].url));
+    leadFields("/api/lead", calls[0] && calls[0].body);
+    // 3) Gemini HTTP error -> aiError message (ko), no silent demo fallback
+    calls = [];
+    stubFetch(function () {
+      return Promise.resolve({ ok: false, status: 500, json: function () { return Promise.resolve({}); } });
+    });
+    W.botRespond("가격이 얼마인가요?");
+    return new Promise(function (r) { setTimeout(r, 300); });
+  }).then(function () {
+    check("Gemini error shows aiError", document.body.textContent.indexOf(W.I18N.ko.aiError) !== -1);
+    check("chat payload includes language/businessId/market",
+      !!(calls[0] && calls[0].body.language === "ko" && calls[0].body.businessId === "test-business" && calls[0].body.market === "kr"),
+      JSON.stringify(calls[0] && calls[0].body));
+    // 4) Gemini timeout -> aiError message
+    var before = document.body.textContent.split(W.I18N.ko.aiError).length;
+    W.BUSINESS.chatTimeoutMs = 50;
+    stubFetch(function (url, opts) {
+      return new Promise(function (resolve, reject) {
+        if (opts.signal) opts.signal.addEventListener("abort", function () {
+          var e = new Error("aborted"); e.name = "AbortError"; reject(e);
+        });
+      });
+    });
+    W.botRespond("영업시간은요?");
+    return new Promise(function (r) { setTimeout(function () { r(before); }, 500); });
+  }).then(function (before) {
+    check("Gemini timeout shows aiError",
+      document.body.textContent.split(W.I18N.ko.aiError).length > before);
+    window.fetch = realFetch;
+    // 5) Rebrand + SEO meta sync strings in the other files
+    return Promise.all(["index.html", "privacy.html", "README.md"].map(function (f) {
+      return realFetch(f).then(function (r) { return r.text(); });
+    }));
+  }).then(function (texts) {
+    var index = texts[0], privacy = texts[1], readme = texts[2];
+    check("index.html rebranded", index.indexOf("Volt AI Chatbot") !== -1);
+    ["bg", "en", "ko"].forEach(function (lang) {
+      check("index SEO " + lang + " title/description", new RegExp(lang + ": \\{ title: \"Volt AI Chatbot").test(index));
+      check("index hreflang " + lang, index.indexOf('hreflang="' + lang + '"') !== -1);
+    });
+    check("index syncs og/twitter meta", index.indexOf("og:title") !== -1 && index.indexOf("twitter:description") !== -1 && index.indexOf("seo.description") !== -1);
+    check("privacy.html rebranded BG/EN/KO",
+      (privacy.match(/Volt AI Chatbot/g) || []).length >= 3);
+    check("README rebranded + lead fields documented",
+      readme.indexOf("# Volt AI Chatbot") !== -1 && readme.indexOf("`language`, `businessId` and `market`") !== -1);
+    finish();
+  }).catch(function (err) {
+    check("test run completed without exception", false, String(err && err.message || err));
+    finish();
+  });
+})();
+</script>
+</body>
+</html>
