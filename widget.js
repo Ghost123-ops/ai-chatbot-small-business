@@ -27,7 +27,7 @@
  *      };
  *    Тогава чатът минава през POST {apiBase}/api/chat (истински AI
  *    на сървъра), а заявките — през POST {apiBase}/api/lead.
- *    Ако сървърът не отговори, widget-ът сам минава на демо отговорите.
+ *    При timeout/грешка от Gemini widget-ът показва ясно съобщение за грешка (aiError).
  *    AI ключът стои само на сървъра, никога в браузъра. Към /api/chat се праща и businessContext (име, телефон, адрес,
  *    работно време, услуги, FAQ), така че AI получава данните на
  *    конкретния бизнес — вкл. корейското демо при language:"ko".
@@ -39,7 +39,7 @@
     name: "Барбършоп „Стил“",
     tagline: "Мъжко подстригване и бръснене в Бургас",
     greeting:
-      "Здравейте! Аз съм виртуалният асистент на Барбършоп „Стил“. " +
+      "Здравейте! Аз съм Volt AI Chatbot, виртуалният асистент на Барбършоп „Стил“. " +
       "Мога да помогна с цени, работно време и запазване на час. Какво ви интересува?",
     phone: "+359 88 000 0000",
     address: "гр. Бургас, ул. „Александровска“ 1 (примерен адрес)",
@@ -117,7 +117,7 @@
       phone: "You can call us at {phone}.",
       human: "Of course — a person from our team will get in touch.[[ You can also call us at {phone}.]] What is your name?",
       thanks: "You are welcome! Feel free to ask anything else.",
-      fallback: "Sorry, I am not sure I understood. I can help with prices, opening hours, address and booking. If you would like a person to call you, type \"book appointment\"[[ or call {phone}]].",
+      aiError: "Sorry, the AI service (Gemini) timed out or returned an error. Please try again in a moment or contact the business directly.", fallback: "Sorry, I am not sure I understood. I can help with prices, opening hours, address and booking. If you would like a person to call you, type \"book appointment\"[[ or call {phone}]].",
       leadFailed: "Sending failed. Please type your phone number again[[ or call {phone}]].",
       consent: "By entering your number you agree that {business} may contact you about this request.",
       badPhone: "I could not recognise that phone number. Please enter a number with at least 7 digits, or type \"cancel\".",
@@ -191,7 +191,7 @@
       badPhone: "Bu telefon numarasını anlayamadım. Lütfen en az 7 haneli bir numara yazın ya da \"iptal\" yazın.",
       cancelled: "Tamam, talebi iptal ettim. Başka bir şey sorabilirsiniz.",
       leadMessage: "Web sitesi sohbetinden randevu talebi" },
-    ru: { greeting: "Здравствуйте! Я виртуальный помощник {name}. Могу помочь с ценами, часами работы и записью. Что вы хотите узнать?",
+    ru: { greeting: "Здравствуйте! Я Volt AI Chatbot, виртуальный помощник {name}. Могу помочь с ценами, часами работы и записью. Что вы хотите узнать?",
       quick: ["Цены", "Часы работы", "Записаться", "Адрес"], placeholder: "Напишите сообщение…", send: "Отправить",
       subtitle: "Обычно отвечаем сразу", launcher: "💬 Чат", openChat: "Открыть чат", closeChat: "Закрыть чат",
       chatWith: "Чат с {name}", messages: "Сообщения чата",
@@ -207,7 +207,7 @@
       consent: "Вводя номер, вы соглашаетесь, что {business} свяжется с вами по этой заявке.",
       badPhone: "Не удалось распознать номер. Введите номер минимум из 7 цифр или напишите «отмена».",
       cancelled: "Хорошо, заявка отменена. Спрашивайте, если нужно что-то ещё.",
-      leadMessage: "Заявка на запись из чата сайта" }, ko:{greeting:"안녕하세요! {name}의 가상 도우미입니다. 가격, 영업시간, 예약에 대해 도와드릴 수 있습니다. 무엇을 알고 싶으신가요?", quick:["가격","영업시간","예약하기","주소"], placeholder:"메시지를 입력하세요…", send:"보내기", subtitle:"보통 바로 답변드립니다", launcher:"💬 채팅", openChat:"채팅 열기", closeChat:"채팅 닫기", chatWith:"{name} 채팅", messages:"채팅 메시지", askName:"네, 기꺼이 도와드리겠습니다! 예약을 위해 먼저 성함을 알려 주세요.", askPhone:"감사합니다, {name}님! 확인을 위해 어떤 전화번호로 연락드리면 될까요? (+82 10-1234-5678 형식도 가능합니다)", booked:"완료했습니다, {name}님! 요청을 저장했습니다. 확인을 위해 전화드리겠습니다.[[ 급하시면 {phone}(으)로 전화해 주세요.]]", services:"서비스와 가격은 다음과 같습니다:", hours:"영업시간:", address:"주소는 다음과 같습니다: {address}", phone:"{phone}(으)로 전화하실 수 있습니다.", human:"네, 물론입니다. 담당자가 연락드리겠습니다.[[ {phone}(으)로 전화하셔도 됩니다.]] 성함을 알려 주시겠어요?", thanks:"천만에요! 다른 궁금한 점이 있으시면 편하게 물어보세요.", fallback:"죄송합니다. 잘 이해하지 못했습니다. 가격, 영업시간, 주소, 예약에 대해 도와드릴 수 있습니다. 담당자의 전화를 원하시면 \"예약하기\"라고 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", leadFailed:"전송에 실패했습니다. 전화번호를 다시 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", consent:"전화번호를 입력하시면 {business}에서 이 요청과 관련해 연락드리는 데 동의하시는 것입니다.", badPhone:"전화번호를 확인할 수 없습니다. +82 10-1234-5678처럼 최소 7자리 숫자로 입력하시거나 \"취소\"라고 입력해 주세요.", cancelled:"알겠습니다. 요청을 취소했습니다. 다른 궁금한 점이 있으시면 물어보세요.", leadMessage:"웹사이트 채팅을 통한 예약 요청"}
+      leadMessage: "Заявка на запись из чата сайта" }, ko:{greeting:"안녕하세요! Volt AI Chatbot, {name}의 가상 도우미입니다. 가격, 영업시간, 예약에 대해 도와드릴 수 있습니다. 무엇을 알고 싶으신가요?", quick:["가격","영업시간","예약하기","주소"], placeholder:"메시지를 입력하세요…", send:"보내기", subtitle:"보통 바로 답변드립니다", launcher:"💬 채팅", openChat:"채팅 열기", closeChat:"채팅 닫기", chatWith:"{name} 채팅", messages:"채팅 메시지", askName:"네, 기꺼이 도와드리겠습니다! 예약을 위해 먼저 성함을 알려 주세요.", askPhone:"감사합니다, {name}님! 확인을 위해 어떤 전화번호로 연락드리면 될까요? (+82 10-1234-5678 형식도 가능합니다)", booked:"완료했습니다, {name}님! 요청을 저장했습니다. 확인을 위해 전화드리겠습니다.[[ 급하시면 {phone}(으)로 전화해 주세요.]]", services:"서비스와 가격은 다음과 같습니다:", hours:"영업시간:", address:"주소는 다음과 같습니다: {address}", phone:"{phone}(으)로 전화하실 수 있습니다.", human:"네, 물론입니다. 담당자가 연락드리겠습니다.[[ {phone}(으)로 전화하셔도 됩니다.]] 성함을 알려 주시겠어요?", thanks:"천만에요! 다른 궁금한 점이 있으시면 편하게 물어보세요.",aiError:"죄송합니다. AI 서비스(Gemini) 응답이 지연되거나 오류가 발생했습니다. 잠시 후 다시 시도하거나 사업장에 직접 문의해 주세요.", fallback:"죄송합니다. 잘 이해하지 못했습니다. 가격, 영업시간, 주소, 예약에 대해 도와드릴 수 있습니다. 담당자의 전화를 원하시면 \"예약하기\"라고 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", leadFailed:"전송에 실패했습니다. 전화번호를 다시 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", consent:"전화번호를 입력하시면 {business}에서 이 요청과 관련해 연락드리는 데 동의하시는 것입니다.", badPhone:"전화번호를 확인할 수 없습니다. +82 10-1234-5678처럼 최소 7자리 숫자로 입력하시거나 \"취소\"라고 입력해 주세요.", cancelled:"알겠습니다. 요청을 취소했습니다. 다른 궁금한 점이 있으시면 물어보세요.", leadMessage:"웹사이트 채팅을 통한 예약 요청"}
   };
 
   /* Език: config > браузър (напр. ko-KR -> ko) > страница > en. */ function detectLanguage() {
@@ -637,5 +637,5 @@
   }
 
   // За тестове и бъдеща интеграция.
-  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, businessContext: businessContext, BUSINESS: BUSINESS, language: LANG, _state: state };
+  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, businessContext: businessContext, BUSINESS: BUSINESS, language: LANG, market: market, I18N: I18N, t: t, _state: state };
 })();
