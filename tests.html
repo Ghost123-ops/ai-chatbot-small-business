@@ -77,7 +77,7 @@ window.BUSINESS_CONFIG = {
   }).then(function () {
     check("/api/lead called", calls.length === 1 && /\/api\/lead$/.test(calls[0].url));
     leadFields("/api/lead", calls[0] && calls[0].body);
-    // 3) Gemini HTTP error -> aiError message (ko), no silent demo fallback
+    var launcher = document.querySelector("button"); if (launcher) launcher.click(); // open chat so messages exist // 3) Gemini HTTP error -> aiError message (ko), no silent demo fallback
     calls = [];
     stubFetch(function () {
       return Promise.resolve({ ok: false, status: 500, json: function () { return Promise.resolve({}); } });
