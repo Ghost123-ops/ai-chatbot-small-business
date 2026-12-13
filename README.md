@@ -7,7 +7,8 @@ at the phone. When a customer wants an appointment, the chat collects their
 name and phone number so the business never loses the enquiry.
 
 **▶ Live demo:** https://ghost123-ops.github.io/ai-chatbot-small-business/
-(BG/EN toggle at the top, or add `?lang=en`)
+(BG/EN/한국어 toggle at the top, or add `?lang=en` / `?lang=ko` — the Korean
+version loads Korean demo business data: name, Seoul address, services in ₩ and FAQ)
 
 ## Who is it for?
 
@@ -33,16 +34,18 @@ and forwards the lead to the owner.
 The widget speaks **Bulgarian, English, German, Spanish, French, Turkish, Russian and
 Korean** — greeting, quick buttons, booking questions and fallback messages.
 Language is auto-detected (page language → browser language → English) and can
-be forced with `window.BUSINESS_CONFIG = { language: "en" }`. In demo mode the
-keyword matching understands all eight languages; with the AI server, answers
+be forced with `window.BUSINESS_CONFIG = { language: "ko" }`. In demo mode the
+keyword matching understands all eight languages; with the AI backend, answers
 are given in the customer's language.
 
 ## Pricing
 
+> **All prices are in euros (€).**
+
 | Package | Price |
 |---|---|
-| **Starter** — website chat with your services & prices, name+phone lead capture, setup, small monthly changes | **€99 one-time + €29/month** (≈ $269 + $53/month) |
-| **Promo for the first 3 businesses** (in exchange for a testimonial) | **Pilot €0, then €29/month · AI €149 + €49/month** (≈ $159 + $42/month) |
+| **Starter** — website chat with your services & prices, name+phone lead capture, setup, small monthly changes | **€99 one-time + €29/month** |
+| **Promo for the first 3 businesses** (in exchange for a testimonial) | **Pilot €0, then €29/month · AI €149 + €49/month** |
 
 ## How it works
 
@@ -50,7 +53,7 @@ are given in the customer's language.
 - **Instant answers** about services, prices, hours, address, phone, payment,
   parking and more — from the business's own data only.
 - **Lead capture:** "Book appointment" asks for name, then phone, and sends the
-  lead to the owner (server endpoint / webhook → e-mail, Telegram or CRM).
+  lead to the owner (backend endpoint / webhook → e-mail, Telegram or CRM).
 - **Human handoff:** on "I want a human" the chat gives the business phone
   number; in the full version the conversation can go to a shared inbox.
 - **Honest fallback:** if a question is not understood, the chat says so and
@@ -61,13 +64,15 @@ are given in the customer's language.
 - **Demo (this repo, no key needed):** prepared keyword/FAQ answers in the
   languages above. Perfect for testing with potential clients. It does **not**
   understand free conversation yet.
-- **Full version (`server/`):** a small Node.js server (no external packages,
-  Node 18+) that connects the widget to a **real AI model** through any
-  Google Gemini AI. The API key stays on the server, never in the
-  browser. The AI answers strictly from the business data and never invents
-  prices. One server serves many clients via `server/businesses.json` and
-  `businessId`. Without an AI key the server falls back to the demo answers,
-  so everything can be tested immediately.
+- **Full version (private backend, not in this repo):** the widget talks to a
+  privately hosted backend that connects it to a **real AI model** (Google
+  Gemini, server-side). The API key stays on the server, never in the browser.
+  The widget sends `businessId` plus a `businessContext` object (name, tagline,
+  phone, address, working hours, services, FAQ) with every `/api/chat` and
+  `/api/lead` request, so the AI answers from the business's own data —
+  including the Korean demo data when `language: "ko"` — and never invents
+  prices. Leads are forwarded via n8n + Telegram; payments use Stripe payment
+  links. If the backend is unreachable, the widget falls back to demo answers.
 
 There is **no** follower/view/monetization automation or fake traffic in this
 project — it is a customer-service tool.
@@ -81,15 +86,9 @@ cd ai-chatbot-small-business
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-Full version:
-
-```bash
-cd server
-cp .env.example .env   # add AI_API_KEY (server only!)
-node server.js         # POST /api/chat, POST /api/lead, GET /health
-```
-
-See `DEPLOY.md` for hosting steps and costs.
+For the full version, point the widget at the private backend with `apiBase`
+(and `businessId`) in `BUSINESS_CONFIG` — see "Embed on a website" below.
+No backend code is included in this public repo.
 
 ## Embed on a website
 
@@ -101,7 +100,7 @@ See `DEPLOY.md` for hosting steps and costs.
     phone: "+1 555 123 4567",
     address: "12 Main Street",
     workingHours: "Mon – Fri: 09:00 – 18:00",
-    // Full version:
+    // Full version (private backend):
     apiBase: "https://your-server.example.com",
     businessId: "my-salon",
     leadEndpoint: "https://your-server.example.com/api/lead"
@@ -124,6 +123,10 @@ Config notes:
   before it is entered, "cancel" / a question / a quick button leaves the flow,
   and "Done" is shown only after the server confirmed the lead. Name and phone
   are never added to the chat history that is sent to the AI.
+- With `apiBase` set, each chat/lead request also carries `businessContext`
+  (the business data above, without `apiBase`/`leadEndpoint`), so a Korean
+  demo (`language: "ko"`) sends its Korean name, address, ₩ services and FAQ
+  to the AI context client-side; the backend may use it or ignore it.
 
 Without `apiBase` the widget runs in demo mode. If the server is unreachable,
 it automatically falls back to the demo answers. Leads without a
@@ -133,13 +136,13 @@ it automatically falls back to the demo answers. Leads without a
 
 | File | What it is |
 |---|---|
-| `index.html` | Sales/demo page (BG/EN) with the chat embedded |
+| `index.html` | Sales/demo page (BG/EN/한국어) with the chat embedded |
 | `widget.js` | Chat logic — one file, no libraries, 8 languages |
 | `widget.css` | Chat styles, mobile-friendly, accessible |
 | `config.example.json` | Example business data structure |
-| `server/` | Node.js AI server (multi-client), Dockerfile, cloud-init |
-| `DEPLOY.md` | Deployment guide, hosting options and costs |
-| `ads/` | Ready-made ad texts (Facebook, Instagram, e-mail, …) |
+| `privacy.html` | Privacy policy (BG/EN/한국어) |
+
+The production backend is private and is not part of this repo.
 
 ## Roadmap — upcoming AI upgrades
 
@@ -171,14 +174,18 @@ it automatically falls back to the demo answers. Leads without a
 агенция за имоти, онлайн магазин, курсове и услуги.
 
 - **Демо:** https://ghost123-ops.github.io/ai-chatbot-small-business/ —
-  готови отговори по ключови думи, за тест пред клиенти.
-- **Пълна версия:** `server/` свързва чата с истински AI модел (ключът стои
-  само на сървъра); AI отговаря само с данните на бизнеса и не измисля цени.
-- **Цени:** пилот 0 €, после 29 €/месец; стандарт 99 € + 29 €/месец; AI 149 € + 49 €/месец.
+  готови отговори по ключови думи, за тест пред клиенти; корейската версия е
+  на `?lang=ko` с корейски демо данни.
+- **Пълна версия:** частен backend (не е в това публично репо) свързва чата с
+  истински AI модел (ключът стои само на сървъра); widget-ът праща и
+  `businessContext` с данните на бизнеса, а AI отговаря само с тях и не
+  измисля цени.
+- **Цени (в евро):** пилот 0 €, после 29 €/месец; стандарт 99 € + 29 €/месец; AI 149 € + 49 €/месец.
 - **Предстои:** истински AI по подразбиране, глас, WhatsApp/Instagram/
   Messenger, календар със свободни часове, плащания, анализи и CRM.
 
-
 ## Architecture
 
-Public frontend/demo in this repo. Production backend is privately hosted on Contabo (not in public repo), uses Google Gemini server-side, n8n + Telegram for leads, Stripe payment links for Standard/AI.
+Public frontend/demo in this repo. Production backend is privately hosted on
+Contabo (not in public repo), uses Google Gemini server-side, n8n + Telegram
+for leads, Stripe payment links for Standard/AI.
