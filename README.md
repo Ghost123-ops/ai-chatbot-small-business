@@ -1,6 +1,6 @@
-# AI Chat Widget for Small Businesses
+# Volt AI Chatbot — AI Chat Widget for Small Businesses
 
-A lightweight, embeddable website chat for small businesses — in **8 languages**.
+Volt AI Chatbot is a lightweight, embeddable website chat for small businesses — in **8 languages**.
 Customers tap the chat button, ask about prices, opening hours and address, or
 book an appointment, and get an instant answer — even at 23:00, when nobody is
 at the phone. When a customer wants an appointment, the chat collects their
@@ -31,7 +31,7 @@ and forwards the lead to the owner.
 
 ## Languages
 
-The widget speaks **Bulgarian, English, German, Spanish, French, Turkish, Russian and
+Volt AI Chatbot speaks **Bulgarian, English, German, Spanish, French, Turkish, Russian and
 Korean** — greeting, quick buttons, booking questions and fallback messages.
 Language is auto-detected (page language → browser language → English) and can
 be forced with `window.BUSINESS_CONFIG = { language: "ko" }`. In demo mode the
@@ -53,7 +53,7 @@ are given in the customer's language.
 - **Instant answers** about services, prices, hours, address, phone, payment,
   parking and more — from the business's own data only.
 - **Lead capture:** "Book appointment" asks for name, then phone, and sends the
-  lead to the owner (backend endpoint / webhook → e-mail, Telegram or CRM).
+  lead to the owner (backend endpoint / webhook → e-mail, Telegram or CRM). Every lead payload (webhook and `/api/lead`) includes `language`, `businessId` and `market` (e.g. `bg` / `en` / `kr`, configurable via `market` in `BUSINESS_CONFIG`).
 - **Human handoff:** on "I want a human" the chat gives the business phone
   number; in the full version the conversation can go to a shared inbox.
 - **Honest fallback:** if a question is not understood, the chat says so and
@@ -136,11 +136,11 @@ it automatically falls back to the demo answers. Leads without a
 
 | File | What it is |
 |---|---|
-| `index.html` | Sales/demo page (BG/EN/한국어) with the chat embedded |
-| `widget.js` | Chat logic — one file, no libraries, 8 languages |
+| `index.html` | Volt AI Chatbot sales/demo page (BG/EN/한국어, SEO meta synced per language) with the chat embedded |
+| `widget.js` | Volt AI Chatbot logic — one file, no libraries, greeting + aiError in 8 languages, lead language/businessId/market, Gemini timeout |
 | `widget.css` | Chat styles, mobile-friendly, accessible |
 | `config.example.json` | Example business data structure |
-| `privacy.html` | Privacy policy (BG/EN/한국어) |
+| `privacy.html` | Volt AI Chatbot privacy policy (BG/EN/한국어) |
 
 The production backend is private and is not part of this repo.
 
@@ -167,7 +167,7 @@ The production backend is private and is not part of this repo.
 
 ## Накратко на български
 
-Лек чат за уебсайт на малък бизнес на 8 езика (bg, en, de, es, fr, tr, ru, ko).
+Volt AI Chatbot — лек чат за уебсайт на малък бизнес на 8 езика (bg, en, de, es, fr, tr, ru, ko).
 Отговаря веднага за цени, работно време и адрес и събира име и телефон за
 запитвания и часове — заявките стигат до собственика (имейл/Telegram/CRM).
 Става за салон, барбършоп, магазин, ресторант, автосервиз, клиника, хотел,
