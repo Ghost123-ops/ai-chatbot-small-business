@@ -23,7 +23,7 @@
  * 2) Пълна версия v2: задайте преди скрипта
  *      window.BUSINESS_CONFIG = {
  *        apiBase: "https://вашия-сървър.example.com",
- *        businessId: "barbershop-stil"
+ *        businessId: "barbershop-stil", market: "bg", chatTimeoutMs: 20000
  *      };
  *    Тогава чатът минава през POST {apiBase}/api/chat (истински AI
  *    на сървъра), а заявките — през POST {apiBase}/api/lead.
@@ -637,5 +637,5 @@
   }
 
   // За тестове и бъдеща интеграция.
-  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, businessContext: businessContext, BUSINESS: BUSINESS, language: LANG, market: market, I18N: I18N, t: t, _state: state };
+  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, businessContext: businessContext, BUSINESS: BUSINESS, language: LANG, market: market, I18N: I18N, t: t, botRespond: botRespond, _state: state };
 })();
