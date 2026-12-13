@@ -67,7 +67,21 @@
     ]
   };
 
-  var BUSINESS = Object.assign({}, DEFAULT_BUSINESS, window.BUSINESS_CONFIG || {});
+  // Демо данните (барбършоп „Стил“) се ползват само когато страницата НЕ е
+  // задала собствен бизнес (няма `name`). Иначе стартираме от празни данни,
+  // за да не изтекат цени/FAQ/телефон на чужд бизнес в чата на клиента.
+  var USER_CONFIG = window.BUSINESS_CONFIG || {};
+  var IS_DEMO_DATA = !USER_CONFIG.name;
+  var NEUTRAL_BUSINESS = {
+    name: "", tagline: "", greeting: "", phone: "", address: "", workingHours: "",
+    services: [], faq: [], leadEndpoint: "", apiBase: "", businessId: "", primaryColor: ""
+  };
+  var BUSINESS = Object.assign({}, IS_DEMO_DATA ? DEFAULT_BUSINESS : NEUTRAL_BUSINESS, USER_CONFIG);
+  if (!IS_DEMO_DATA && window.console && console.warn) {
+    ["phone", "workingHours"].forEach(function (k) {
+      if (!BUSINESS[k]) console.warn("[AIChatWidget] BUSINESS_CONFIG." + k + " is missing");
+    });
+  }
 
   // ---------- Езици / Languages (bg, en, de, es, fr, tr, ru) ----------
   // Езикът се избира автоматично: BUSINESS_CONFIG.language (форсира) ->
@@ -77,92 +91,120 @@
       quick: ["Цени", "Работно време", "Запази час", "Адрес"], placeholder: "Напишете съобщение…", send: "Изпрати",
       subtitle: "Обикновено отговаряме веднага", launcher: "💬 Чат", openChat: "Отвори чата", closeChat: "Затвори чата",
       chatWith: "Чат с {name}", messages: "Съобщения в чата",
-      askName: "С удоволствие! За да запазя час, първо ми кажете вашето име. (За демото данните се пазят само в този браузър.)",
+      askName: "С удоволствие! За да запазя час, първо ми кажете вашето име.",
       askPhone: "Благодаря, {name}! А на кой телефон да ви се обадим за потвърждение?",
-      booked: "Готово, {name}! Записах заявката ви. Ще ви се обадим на посочения телефон, за да потвърдим часа. Ако е спешно, звъннете ни на {phone}.",
+      booked: "Готово, {name}! Записах заявката ви. Ще ви се обадим на посочения телефон, за да потвърдим часа.[[ Ако е спешно, звъннете ни на {phone}.]]",
       services: "Ето нашите услуги и цени:", hours: "Работим:", address: "Намираме се на адрес: {address}",
       phone: "Можете да ни се обадите на {phone}.",
-      human: "Разбира се — прехвърлям ви към човек от екипа. В истинската версия разговорът отива във входящата кутия на бизнеса (напр. Chatwoot). За бърз контакт: {phone}.",
+      human: "Разбира се — човек от екипа ще се свърже с вас.[[ Можете и да звъннете на {phone}.]] Как се казвате?",
       thanks: "Моля! Ако имате друг въпрос, питайте спокойно.",
-      fallback: "Извинете, не съм сигурен, че разбрах. Мога да помогна с цени, работно време, адрес и запазване на час. Ако искате човек от екипа да ви се обади, напишете „запази час“ или звъннете на {phone}.",
+      fallback: "Извинете, не съм сигурен, че разбрах. Мога да помогна с цени, работно време, адрес и запазване на час. Ако искате човек от екипа да ви се обади, напишете „запази час“[[ или звъннете на {phone}]].",
+      leadFailed: "Изпращането не успя. Моля, напишете телефона си отново[[ или се обадете на {phone}]].",
+      consent: "Като въведете номера си, се съгласявате {business} да се свърже с вас във връзка със заявката.",
+      badPhone: "Не мога да разпозная този телефон. Моля, въведете номер с поне 7 цифри, напр. +359 88 123 4567, или напишете „отказ“.",
+      cancelled: "Добре, отказах заявката. Ако се нуждаете от нещо друго, питайте.",
       leadMessage: "Заявка за час от чата на сайта" },
     en: { greeting: "Hello! I am the virtual assistant of {name}. I can help with prices, opening hours and booking an appointment. What would you like to know?",
       quick: ["Prices", "Opening hours", "Book appointment", "Address"], placeholder: "Type a message…", send: "Send",
       subtitle: "We usually reply right away", launcher: "💬 Chat", openChat: "Open chat", closeChat: "Close chat",
       chatWith: "Chat with {name}", messages: "Chat messages",
-      askName: "With pleasure! To book an appointment, please tell me your name first. (In this demo your details stay in this browser only.)",
+      askName: "With pleasure! To book an appointment, please tell me your name first.",
       askPhone: "Thank you, {name}! What phone number can we call to confirm?",
-      booked: "Done, {name}! I saved your request. We will call you to confirm the appointment. If it is urgent, call us at {phone}.",
+      booked: "Done, {name}! I saved your request. We will call you to confirm the appointment.[[ If it is urgent, call us at {phone}.]]",
       services: "Here are our services and prices:", hours: "Our opening hours:", address: "You can find us at: {address}",
       phone: "You can call us at {phone}.",
-      human: "Of course — I will pass you to a person on our team. In the full version the conversation goes to the business inbox (e.g. Chatwoot). For quick contact: {phone}.",
+      human: "Of course — a person from our team will get in touch.[[ You can also call us at {phone}.]] What is your name?",
       thanks: "You are welcome! Feel free to ask anything else.",
-      fallback: "Sorry, I am not sure I understood. I can help with prices, opening hours, address and booking. If you would like a person to call you, type \"book appointment\" or call {phone}.",
+      fallback: "Sorry, I am not sure I understood. I can help with prices, opening hours, address and booking. If you would like a person to call you, type \"book appointment\"[[ or call {phone}]].",
+      leadFailed: "Sending failed. Please type your phone number again[[ or call {phone}]].",
+      consent: "By entering your number you agree that {business} may contact you about this request.",
+      badPhone: "I could not recognise that phone number. Please enter a number with at least 7 digits, or type \"cancel\".",
+      cancelled: "Okay, I cancelled the request. Feel free to ask anything else.",
       leadMessage: "Appointment request from the website chat" },
     de: { greeting: "Hallo! Ich bin der virtuelle Assistent von {name}. Ich helfe mit Preisen, Öffnungszeiten und Terminbuchung. Was möchten Sie wissen?",
       quick: ["Preise", "Öffnungszeiten", "Termin buchen", "Adresse"], placeholder: "Nachricht schreiben…", send: "Senden",
       subtitle: "Wir antworten meist sofort", launcher: "💬 Chat", openChat: "Chat öffnen", closeChat: "Chat schließen",
       chatWith: "Chat mit {name}", messages: "Chatnachrichten",
-      askName: "Gerne! Um einen Termin zu buchen, sagen Sie mir bitte zuerst Ihren Namen. (In der Demo bleiben Ihre Daten nur in diesem Browser.)",
+      askName: "Gerne! Um einen Termin zu buchen, sagen Sie mir bitte zuerst Ihren Namen.",
       askPhone: "Danke, {name}! Unter welcher Telefonnummer können wir zur Bestätigung anrufen?",
-      booked: "Erledigt, {name}! Ihre Anfrage ist gespeichert. Wir rufen Sie zur Bestätigung an. In dringenden Fällen: {phone}.",
+      booked: "Erledigt, {name}! Ihre Anfrage ist gespeichert. Wir rufen Sie zur Bestätigung an.[[ In dringenden Fällen: {phone}.]]",
       services: "Unsere Leistungen und Preise:", hours: "Unsere Öffnungszeiten:", address: "Sie finden uns hier: {address}",
       phone: "Sie erreichen uns unter {phone}.",
-      human: "Natürlich — ich verbinde Sie mit einer Person aus unserem Team. Für schnellen Kontakt: {phone}.",
+      human: "Natürlich — jemand aus unserem Team meldet sich bei Ihnen.[[ Sie können auch unter {phone} anrufen.]] Wie heißen Sie?",
       thanks: "Gern geschehen! Fragen Sie ruhig weiter.",
-      fallback: "Entschuldigung, das habe ich nicht ganz verstanden. Ich helfe mit Preisen, Öffnungszeiten, Adresse und Terminbuchung. Schreiben Sie \"Termin buchen\" oder rufen Sie {phone} an.",
+      fallback: "Entschuldigung, das habe ich nicht ganz verstanden. Ich helfe mit Preisen, Öffnungszeiten, Adresse und Terminbuchung. Schreiben Sie \"Termin buchen\"[[ oder rufen Sie {phone} an]].",
+      leadFailed: "Das Senden hat nicht geklappt. Bitte geben Sie Ihre Telefonnummer erneut ein[[ oder rufen Sie {phone} an]].",
+      consent: "Mit der Eingabe Ihrer Nummer stimmen Sie zu, dass {business} Sie wegen dieser Anfrage kontaktiert.",
+      badPhone: "Diese Telefonnummer konnte ich nicht erkennen. Bitte geben Sie eine Nummer mit mindestens 7 Ziffern ein oder schreiben Sie \"abbrechen\".",
+      cancelled: "In Ordnung, die Anfrage ist abgebrochen. Fragen Sie gern weiter.",
       leadMessage: "Terminanfrage aus dem Website-Chat" },
     es: { greeting: "¡Hola! Soy el asistente virtual de {name}. Puedo ayudar con precios, horario y reservas. ¿Qué quiere saber?",
       quick: ["Precios", "Horario", "Reservar cita", "Dirección"], placeholder: "Escriba un mensaje…", send: "Enviar",
       subtitle: "Solemos responder enseguida", launcher: "💬 Chat", openChat: "Abrir chat", closeChat: "Cerrar chat",
       chatWith: "Chat con {name}", messages: "Mensajes del chat",
-      askName: "¡Con gusto! Para reservar una cita, dígame primero su nombre. (En la demo sus datos quedan solo en este navegador.)",
+      askName: "¡Con gusto! Para reservar una cita, dígame primero su nombre.",
       askPhone: "¡Gracias, {name}! ¿A qué teléfono podemos llamar para confirmar?",
-      booked: "¡Listo, {name}! Guardé su solicitud. Le llamaremos para confirmar. Si es urgente, llame al {phone}.",
+      booked: "¡Listo, {name}! Guardé su solicitud. Le llamaremos para confirmar.[[ Si es urgente, llame al {phone}.]]",
       services: "Nuestros servicios y precios:", hours: "Nuestro horario:", address: "Estamos en: {address}",
       phone: "Puede llamarnos al {phone}.",
-      human: "Claro — le paso con una persona de nuestro equipo. Contacto rápido: {phone}.",
+      human: "Claro — una persona de nuestro equipo se pondrá en contacto.[[ También puede llamar al {phone}.]] ¿Cómo se llama?",
       thanks: "¡De nada! Pregunte lo que necesite.",
-      fallback: "Perdón, no estoy seguro de haber entendido. Puedo ayudar con precios, horario, dirección y reservas. Escriba \"reservar cita\" o llame al {phone}.",
+      fallback: "Perdón, no estoy seguro de haber entendido. Puedo ayudar con precios, horario, dirección y reservas. Escriba \"reservar cita\"[[ o llame al {phone}]].",
+      leadFailed: "No se pudo enviar. Escriba su teléfono de nuevo[[ o llame al {phone}]].",
+      consent: "Al escribir su número acepta que {business} le contacte en relación con esta solicitud.",
+      badPhone: "No he reconocido ese teléfono. Escriba un número con al menos 7 dígitos o escriba \"cancelar\".",
+      cancelled: "De acuerdo, he cancelado la solicitud. Pregunte lo que necesite.",
       leadMessage: "Solicitud de cita desde el chat del sitio" },
     fr: { greeting: "Bonjour ! Je suis l'assistant virtuel de {name}. Je peux aider avec les prix, les horaires et les rendez-vous. Que souhaitez-vous savoir ?",
       quick: ["Prix", "Horaires", "Prendre rendez-vous", "Adresse"], placeholder: "Écrivez un message…", send: "Envoyer",
       subtitle: "Nous répondons en général tout de suite", launcher: "💬 Chat", openChat: "Ouvrir le chat", closeChat: "Fermer le chat",
       chatWith: "Chat avec {name}", messages: "Messages du chat",
-      askName: "Avec plaisir ! Pour prendre rendez-vous, dites-moi d'abord votre nom. (Dans la démo, vos données restent dans ce navigateur.)",
+      askName: "Avec plaisir ! Pour prendre rendez-vous, dites-moi d'abord votre nom.",
       askPhone: "Merci, {name} ! À quel numéro pouvons-nous appeler pour confirmer ?",
-      booked: "C'est fait, {name} ! Votre demande est enregistrée. Nous vous appellerons pour confirmer. En cas d'urgence : {phone}.",
+      booked: "C'est fait, {name} ! Votre demande est enregistrée. Nous vous appellerons pour confirmer.[[ En cas d'urgence : {phone}.]]",
       services: "Nos services et prix :", hours: "Nos horaires :", address: "Vous nous trouverez à : {address}",
       phone: "Vous pouvez nous appeler au {phone}.",
-      human: "Bien sûr — je vous passe une personne de notre équipe. Contact rapide : {phone}.",
+      human: "Bien sûr — une personne de notre équipe vous contactera.[[ Vous pouvez aussi appeler le {phone}.]] Comment vous appelez-vous ?",
       thanks: "Avec plaisir ! N'hésitez pas à poser d'autres questions.",
-      fallback: "Pardon, je ne suis pas sûr d'avoir compris. Je peux aider avec les prix, les horaires, l'adresse et les rendez-vous. Écrivez \"prendre rendez-vous\" ou appelez le {phone}.",
+      fallback: "Pardon, je ne suis pas sûr d'avoir compris. Je peux aider avec les prix, les horaires, l'adresse et les rendez-vous. Écrivez \"prendre rendez-vous\"[[ ou appelez le {phone}]].",
+      leadFailed: "L'envoi a échoué. Saisissez à nouveau votre numéro[[ ou appelez le {phone}]].",
+      consent: "En saisissant votre numéro, vous acceptez que {business} vous contacte au sujet de cette demande.",
+      badPhone: "Je n'ai pas reconnu ce numéro. Saisissez un numéro d'au moins 7 chiffres ou écrivez \"annuler\".",
+      cancelled: "D'accord, j'ai annulé la demande. N'hésitez pas à poser d'autres questions.",
       leadMessage: "Demande de rendez-vous depuis le chat du site" },
     tr: { greeting: "Merhaba! Ben {name} sanal asistanıyım. Fiyatlar, çalışma saatleri ve randevu konusunda yardımcı olabilirim. Ne öğrenmek istersiniz?",
       quick: ["Fiyatlar", "Çalışma saatleri", "Randevu al", "Adres"], placeholder: "Mesaj yazın…", send: "Gönder",
       subtitle: "Genellikle hemen cevap veririz", launcher: "💬 Sohbet", openChat: "Sohbeti aç", closeChat: "Sohbeti kapat",
       chatWith: "{name} ile sohbet", messages: "Sohbet mesajları",
-      askName: "Memnuniyetle! Randevu almak için önce adınızı söyler misiniz? (Demoda bilgileriniz yalnızca bu tarayıcıda kalır.)",
+      askName: "Memnuniyetle! Randevu almak için önce adınızı söyler misiniz?",
       askPhone: "Teşekkürler, {name}! Onay için hangi telefondan arayalım?",
-      booked: "Tamamdır, {name}! Talebinizi kaydettim. Onay için sizi arayacağız. Acilse bizi arayın: {phone}.",
+      booked: "Tamamdır, {name}! Talebinizi kaydettim. Onay için sizi arayacağız.[[ Acilse bizi arayın: {phone}.]]",
       services: "Hizmetlerimiz ve fiyatlarımız:", hours: "Çalışma saatlerimiz:", address: "Adresimiz: {address}",
       phone: "Bizi {phone} numarasından arayabilirsiniz.",
-      human: "Elbette — sizi ekibimizden bir kişiye bağlıyorum. Hızlı iletişim: {phone}.",
+      human: "Elbette — ekibimizden biri sizinle iletişime geçecek.[[ Bizi {phone} numarasından da arayabilirsiniz.]] Adınız nedir?",
       thanks: "Rica ederim! Başka sorunuz varsa çekinmeyin.",
-      fallback: "Üzgünüm, tam anlayamadım. Fiyatlar, çalışma saatleri, adres ve randevu konusunda yardımcı olabilirim. \"Randevu al\" yazın veya {phone} numarasını arayın.",
+      fallback: "Üzgünüm, tam anlayamadım. Fiyatlar, çalışma saatleri, adres ve randevu konusunda yardımcı olabilirim. \"Randevu al\" yazın[[ veya {phone} numarasını arayın]].",
+      leadFailed: "Gönderilemedi. Lütfen telefon numaranızı tekrar yazın[[ veya {phone} numarasını arayın]].",
+      consent: "Numaranızı yazarak {business} işletmesinin bu talep için sizinle iletişime geçmesini kabul etmiş olursunuz.",
+      badPhone: "Bu telefon numarasını anlayamadım. Lütfen en az 7 haneli bir numara yazın ya da \"iptal\" yazın.",
+      cancelled: "Tamam, talebi iptal ettim. Başka bir şey sorabilirsiniz.",
       leadMessage: "Web sitesi sohbetinden randevu talebi" },
     ru: { greeting: "Здравствуйте! Я виртуальный помощник {name}. Могу помочь с ценами, часами работы и записью. Что вы хотите узнать?",
       quick: ["Цены", "Часы работы", "Записаться", "Адрес"], placeholder: "Напишите сообщение…", send: "Отправить",
       subtitle: "Обычно отвечаем сразу", launcher: "💬 Чат", openChat: "Открыть чат", closeChat: "Закрыть чат",
       chatWith: "Чат с {name}", messages: "Сообщения чата",
-      askName: "С удовольствием! Чтобы записаться, сначала скажите ваше имя. (В демо данные остаются только в этом браузере.)",
+      askName: "С удовольствием! Чтобы записаться, сначала скажите ваше имя.",
       askPhone: "Спасибо, {name}! На какой телефон позвонить для подтверждения?",
-      booked: "Готово, {name}! Я сохранил вашу заявку. Мы позвоним для подтверждения. Если срочно, звоните: {phone}.",
+      booked: "Готово, {name}! Я сохранил вашу заявку. Мы позвоним для подтверждения.[[ Если срочно, звоните: {phone}.]]",
       services: "Наши услуги и цены:", hours: "Часы работы:", address: "Наш адрес: {address}",
       phone: "Вы можете позвонить нам: {phone}.",
-      human: "Конечно — передаю вас человеку из нашей команды. Быстрый контакт: {phone}.",
+      human: "Конечно — человек из нашей команды свяжется с вами.[[ Можно также позвонить: {phone}.]] Как вас зовут?",
       thanks: "Пожалуйста! Спрашивайте, если есть ещё вопросы.",
-      fallback: "Извините, я не уверен, что понял. Могу помочь с ценами, часами работы, адресом и записью. Напишите «записаться» или позвоните: {phone}.",
+      fallback: "Извините, я не уверен, что понял. Могу помочь с ценами, часами работы, адресом и записью. Напишите «записаться»[[ или позвоните: {phone}]].",
+      leadFailed: "Не удалось отправить. Введите номер ещё раз[[ или позвоните: {phone}]].",
+      consent: "Вводя номер, вы соглашаетесь, что {business} свяжется с вами по этой заявке.",
+      badPhone: "Не удалось распознать номер. Введите номер минимум из 7 цифр или напишите «отмена».",
+      cancelled: "Хорошо, заявка отменена. Спрашивайте, если нужно что-то ещё.",
       leadMessage: "Заявка на запись из чата сайта" }
   };
 
@@ -184,9 +226,12 @@
   function t(key, vars) {
     var text = T[key] || I18N.en[key] || key;
     vars = vars || {};
+    vars.business = BUSINESS.name;
     vars.name = vars.name || BUSINESS.name;
     vars.phone = vars.phone || BUSINESS.phone;
     vars.address = vars.address || BUSINESS.address;
+    // [[ ... ]] = незадължителен откъс; изпада, ако бизнесът няма телефон.
+    text = text.replace(/\[\[([\s\S]*?)\]\]/g, function (m, inner) { return vars.phone ? inner : ""; });
     return text.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; });
   }
   // Поздрав: ако бизнесът е задал собствен greeting в config, ползваме него;
@@ -195,11 +240,12 @@
     ? BUSINESS.greeting : t("greeting");
 
 
-  var leadSubmitting=false; var state = {
+  var state = {
     open: false,
     greeted: false,
     leadStep: null, // null | "name" | "phone"
     lead: {},
+    phoneTries: 0,
     history: [] // за AI сървъра: [{role:"user"|"assistant", content:"..."}]
   };
 
@@ -218,15 +264,25 @@
       .trim();
   }
 
+  // Подниз навсякъде в текста — за FAQ ключовите думи на бизнеса.
   function containsAny(text, words) {
+    return words.some(function (w) { return text.indexOf(w) !== -1; });
+  }
+
+  function isLetter(ch) { return ch.toLowerCase() !== ch.toUpperCase(); }
+
+  // Съвпадение само в НАЧАЛОТО на дума (окончанията са свободни), за да не
+  // се хващат случайни подниизове: "hi" в "this", "час" в "участие" и т.н.
+  function hasWord(text, words) {
     return words.some(function (w) {
-      if (w === "book" || w === "booking" || w === "appointment" || w === "reserve") {
-        return new RegExp("(^|[^a-z])" + w + "([^a-z]|$)").test(text);
+      var from = 0, idx;
+      while ((idx = text.indexOf(w, from)) !== -1) {
+        if (idx === 0 || !isLetter(text.charAt(idx - 1))) return true;
+        from = idx + 1;
       }
-      return text.indexOf(w) !== -1;
+      return false;
     });
   }
-  function isBooking(text){ return containsAny(text, BOOK_WORDS); }
 
   function servicesText() {
     var lines = BUSINESS.services.map(function (s) {
@@ -239,25 +295,71 @@
    * Локални (демо) отговори с ключови думи. В пълната версия v2
    * те служат и като резервен вариант, ако сървърът не отговори.
    */
-  var BOOK_WORDS = ["час", "запаз", "резервац", "запис", "свободен", "свободни",
-    "book", "booking", "appointment", "reserve", "termin", "buchen", "reservar",
-    "cita", "rendez-vous", "rendez vous", "réserver", "randevu", "записаться", "запись"];
+  // Внимание: голо "час" НЕ е ключова дума — "в колко часа отваряте?" е въпрос
+  // за работно време, не заявка за час.
+  var BOOK_WORDS = ["запаз", "запиш", "запис", "резервац", "резервир", "искам час",
+    "свободен час", "свободни часове", "свободни ли", "час за ",
+    "book", "booking", "appointment", "reserve", "reservation", "termin", "buchen", "reservar",
+    "cita", "rendez-vous", "rendez vous", "réserver", "randevu", "записаться", "запись", "записать"];
+  var HUMAN_WORDS = ["човек", "оператор", "служител", "реален", "human", "person", "agent",
+    "mensch", "mitarbeiter", "persona", "humano", "humain", "personne", "insan", "yetkili"];
+  var CANCEL_WORDS = ["отказ", "отказвам", "не искам", "спри", "стоп", "cancel", "stop", "never mind",
+    "abbrechen", "stopp", "cancelar", "annuler", "iptal", "отмена", "отменить"];
+  var PHONE_MAX_TRIES = 3;
+
+  function wantsBooking(text) { return hasWord(normalize(text), BOOK_WORDS); }
+  function wantsHuman(text) { return hasWord(normalize(text), HUMAN_WORDS); }
+
+  function isQuickLabel(text) {
+    var n = normalize(text);
+    return T.quick.some(function (label) { return normalize(label) === n; });
+  }
+
+  function leaveLeadFlow() { state.leadStep = null; state.lead = {}; state.phoneTries = 0; }
+
+  // Дали съобщението по време на заявка е вход за стъпката (име/телефон),
+  // или клиентът е питал нещо друго / иска да откаже.
+  function isOffFlow(rawText, text) {
+    var raw = String(rawText);
+    if (hasWord(text, CANCEL_WORDS) || isQuickLabel(raw) ||
+        raw.indexOf("?") !== -1 || raw.length > 60) return true;
+    // На стъпка "телефон" цяло изречение без цифри е въпрос, не номер.
+    if (state.leadStep === "phone" && !/\d/.test(raw) && raw.trim().split(/\s+/).length >= 3) return true;
+    return false;
+  }
+
+  function validPhone(raw) {
+    var digits = String(raw).replace(/\D/g, "");
+    return digits.length >= 7 && digits.length <= 15 && /^[\d\s()+\-./]+$/.test(String(raw).trim());
+  }
 
   function getBotReply(rawText) {
     var text = normalize(rawText);
 
     // Lead capture flow: чакаме име, после телефон.
-    if (state.leadStep === "name") {
-      state.lead.name = rawText.trim();
-      state.leadStep = "phone";
-      return { text: t("askPhone", { name: state.lead.name }) };
-    }
-    if (state.leadStep === "phone") {
-      state.lead.phone = rawText.trim();
-      state.leadStep = null;
-      var leadCopy = {name: state.lead.name, phone: state.lead.phone};
-      state.lead = {};
-      return { text: t("booked", { name: leadCopy.name }), lead: leadCopy };
+    if (state.leadStep) {
+      if (isOffFlow(rawText, text)) {
+        var cancelled = hasWord(text, CANCEL_WORDS);
+        leaveLeadFlow();
+        if (cancelled) return { text: t("cancelled") };
+        // иначе — клиентът пита нещо друго: отговаряме нормално по-долу
+      } else if (state.leadStep === "name") {
+        state.lead.name = rawText.trim();
+        state.leadStep = "phone";
+        return { text: t("askPhone", { name: state.lead.name }) + " " + t("consent") };
+      } else if (state.leadStep === "phone") {
+        if (!validPhone(rawText)) {
+          state.phoneTries = (state.phoneTries || 0) + 1;
+          if (state.phoneTries >= PHONE_MAX_TRIES) {
+            leaveLeadFlow();
+            return { text: t("fallback") };
+          }
+          return { text: t("badPhone") };
+        }
+        var leadCopy = { name: state.lead.name, phone: rawText.trim() };
+        leaveLeadFlow();
+        return { text: t("booked", { name: leadCopy.name }), lead: leadCopy };
+      }
     }
 
     // FAQ от конфигурацията.
@@ -267,32 +369,33 @@
       }
     }
 
-    if (containsAny(text, BOOK_WORDS)) {
+    if (hasWord(text, BOOK_WORDS)) {
       state.leadStep = "name";
       return { text: t("askName") };
     }
-    if (containsAny(text, ["цена", "цени", "колко струва", "колко е", "тариф", "price", "prices", "how much", "cost", "preis", "preise", "was kostet", "precio", "precios", "cuanto cuesta", "cuánto cuesta", "prix", "combien", "fiyat", "ne kadar", "цена", "цены", "сколько стоит"])) {
-      return { text: servicesText() };
-    }
-    if (containsAny(text, ["работно време", "работи", "отворено", "затворено", "до колко", "от колко", "opening hours", "open", "close", "hours", "öffnungszeiten", "offen", "geöffnet", "horario", "abierto", "horaires", "ouvert", "çalışma saatleri", "açık", "часы работы", "открыто", "работаете"])) {
-      return { text: t("hours") + "\n" + BUSINESS.workingHours };
-    }
-    if (containsAny(text, ["адрес", "къде", "намирате", "локация", "address", "where", "location", "adresse", "wo ", "dirección", "direccion", "donde", "dónde", "où", "adres", "nerede", "адрес", "где"])) {
-      return { text: t("address") };
-    }
-    if (containsAny(text, ["услуг", "предлагате", "правите", "подстригване", "брада", "бръснене", "service", "services", "haircut", "beard", "leistung", "leistungen", "servicio", "servicios", "prestation", "hizmet", "услуги", "стрижка"])) {
-      return { text: servicesText() };
-    }
-    if (containsAny(text, ["телефон", "обаждане", "звънна", "контакт", "phone", "call", "contact", "telefon", "anrufen", "teléfono", "telefono", "llamar", "téléphone", "appeler", "telefon", "ara", "телефон", "позвонить", "контакт"])) {
-      return { text: t("phone") };
-    }
-    if (containsAny(text, ["човек", "оператор", "служител", "реален", "human", "person", "agent", "mensch", "mitarbeiter", "persona", "humano", "humain", "personne", "insan", "yetkili", "человек", "оператор"])) {
+    if (hasWord(text, HUMAN_WORDS)) {
+      state.leadStep = "name";
       return { text: t("human") };
     }
-    if (containsAny(text, ["здравей", "здрасти", "добър ден", "добро утро", "добър вечер", "hello", "hi", "hey", "hallo", "guten tag", "hola", "buenos", "bonjour", "salut", "merhaba", "selam", "здравствуйте", "привет", "добрый день"])) {
+    if (BUSINESS.services.length && hasWord(text, ["цена", "цени", "колко струва", "колко е", "тариф", "price", "prices", "how much", "cost", "preis", "preise", "was kostet", "precio", "precios", "cuanto cuesta", "cuánto cuesta", "prix", "combien", "fiyat", "ne kadar", "цена", "цены", "сколько стоит"])) {
+      return { text: servicesText() };
+    }
+    if (BUSINESS.workingHours && hasWord(text, ["работно време", "работи", "отваря", "затваря", "в колко часа", "колко часа", "кога работ", "отворено", "затворено", "до колко", "от колко", "opening hours", "open", "close", "hours", "öffnungszeiten", "offen", "geöffnet", "horario", "abierto", "horaires", "ouvert", "çalışma saatleri", "açık", "what time", "when do you", "wann", "a qué hora", "quelle heure", "saat kaçta", "часы работы", "открыто", "работаете", "во сколько", "до скольки"])) {
+      return { text: t("hours") + "\n" + BUSINESS.workingHours };
+    }
+    if (BUSINESS.address && hasWord(text, ["адрес", "къде", "намирате", "локация", "address", "where", "location", "adresse", "wo ", "dirección", "direccion", "donde", "dónde", "où", "adres", "nerede", "адрес", "где"])) {
+      return { text: t("address") };
+    }
+    if (BUSINESS.services.length && hasWord(text, ["услуг", "предлагате", "правите", "подстригване", "брада", "бръснене", "service", "services", "haircut", "beard", "leistung", "leistungen", "servicio", "servicios", "prestation", "hizmet", "услуги", "стрижка"])) {
+      return { text: servicesText() };
+    }
+    if (BUSINESS.phone && hasWord(text, ["телефон", "обаждане", "звънна", "контакт", "phone", "call", "contact", "telefon", "anrufen", "teléfono", "telefono", "llamar", "téléphone", "appeler", "telefon", "ara", "телефон", "позвонить", "контакт"])) {
+      return { text: t("phone") };
+    }
+    if (hasWord(text, ["здравей", "здрасти", "добър ден", "добро утро", "добър вечер", "hello", "hi", "hey", "hallo", "guten tag", "hola", "buenos", "bonjour", "salut", "merhaba", "selam", "здравствуйте", "привет", "добрый день"])) {
       return { text: GREETING };
     }
-    if (containsAny(text, ["благодаря", "мерси", "thank", "thanks", "danke", "gracias", "merci", "teşekkür", "tesekkur", "спасибо"])) {
+    if (hasWord(text, ["благодаря", "мерси", "thank", "thanks", "danke", "gracias", "merci", "teşekkür", "tesekkur", "спасибо"])) {
       return { text: t("thanks") };
     }
 
@@ -300,6 +403,7 @@
     return { text: t("fallback") };
   }
 
+  var leadSubmitting = false;
   function saveLead(lead) {
     if (leadSubmitting) return Promise.reject(new Error("duplicate"));
     var name=(lead.name||"").trim(), phone=(lead.phone||"").trim();
@@ -338,23 +442,31 @@
 
   function botRespond(userText) {
     var typing = addMessage("…", "bot");
-    function show(text) {
+    function show(text, skipHistory) {
       typing.textContent = text;
       messagesEl.scrollTop = messagesEl.scrollHeight;
+      // Съобщенията от резервацията (име/телефон) не влизат в историята, която се праща към AI.
+      if (skipHistory) return;
       state.history.push({ role: "user", content: userText });
       state.history.push({ role: "assistant", content: text });
       if (state.history.length > 20) state.history = state.history.slice(-20);
     }
     // Запазването на час (име → телефон) винаги се води локално,
     // за да стигне заявката сигурно до /api/lead.
-    var inLeadFlow = state.leadStep !== null ||
-      containsAny(normalize(userText), BOOK_WORDS);
+    var inLeadFlow = state.leadStep !== null || wantsBooking(userText) || wantsHuman(userText);
     if (!BUSINESS.apiBase || !window.fetch || inLeadFlow) {
       setTimeout(function () {
         var r = getBotReply(userText);
         if (r.lead) {
-          saveLead(r.lead).then(function(){ show(r.text); }).catch(function(){ show("Заявката не беше изпратена. Моля, опитайте отново или се обадете. / Request failed, please retry."); state.leadStep="name"; });
-        } else show(r.text);
+          // "Готово" само след потвърждение от сървъра.
+          saveLead(r.lead)
+            .then(function () { show(r.text, true); })
+            .catch(function () {
+              show(t("leadFailed"), true);
+              // клиентът може да въведе телефона отново, без да пише името пак
+              state.leadStep = "phone"; state.lead = { name: r.lead.name };
+            });
+        } else show(r.text, inLeadFlow);
       }, 450);
       return;
     }
@@ -403,6 +515,10 @@
 
   function build() {
     root = el("div", "acw-root");
+    // Цвят на марката на клиента (само hex, напр. "#b91c1c").
+    if (/^#[0-9a-fA-F]{3,8}$/.test(String(BUSINESS.primaryColor || ""))) {
+      root.style.setProperty("--acw-primary", BUSINESS.primaryColor);
+    }
 
     panel = el("section", "acw-panel");
     panel.setAttribute("aria-label", t("chatWith"));
@@ -432,6 +548,7 @@
     inputEl.placeholder = T.placeholder;
     inputEl.setAttribute("aria-label", T.placeholder);
     inputEl.setAttribute("autocomplete", "off");
+    inputEl.maxLength = 500;
     inputEl.setAttribute("enterkeyhint", "send");
     var sendBtn = el("button", "acw-send", T.send);
     sendBtn.setAttribute("aria-label", T.send);

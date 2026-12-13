@@ -111,6 +111,20 @@ See `DEPLOY.md` for hosting steps and costs.
 <script src="widget.js"></script>
 ```
 
+Config notes:
+
+- `name` is required for your own business. Without `name` the widget shows
+  the built-in demo barbershop data; **with** `name` it starts empty, so
+  nothing from the demo (prices, FAQ, phone) can leak into a client's chat.
+  Also set `phone`, `workingHours`, `address`, `services` and `faq`; missing
+  data is simply not offered by the chat (a console warning lists what is
+  missing).
+- `primaryColor: "#b91c1c"` recolours the chat to the client's brand (hex only).
+- Booking flow: the phone is validated (7-15 digits), a consent line is shown
+  before it is entered, "cancel" / a question / a quick button leaves the flow,
+  and "Done" is shown only after the server confirmed the lead. Name and phone
+  are never added to the chat history that is sent to the AI.
+
 Without `apiBase` the widget runs in demo mode. If the server is unreachable,
 it automatically falls back to the demo answers. Leads without a
 `leadEndpoint` are stored only in the browser's `localStorage` (demo).
