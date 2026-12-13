@@ -303,8 +303,17 @@
     "свободен час", "свободни часове", "свободни ли", "час за ",
     "book", "booking", "appointment", "reserve", "reservation", "termin", "buchen", "reservar",
     "cita", "rendez-vous", "rendez vous", "réserver", "randevu", "записаться", "запись", "записать", "예약", "예약하기"];
-  var HUMAN_WORDS = ["човек", "оператор", "служител", "реален", "human", "person", "agent",
-    "mensch", "mitarbeiter", "persona", "humano", "humain", "personne", "insan", "yetkili", "담당자", "상담원", "человек", "사람"];
+  // Само ясни фрази за "искам човек" — не голо "човек"/"human"/"person"/"agent"
+  // ("група от 5 човека", "human hair extensions" не трябва да пускат обратно обаждане).
+  var HUMAN_WORDS = ["оператор", "искам човек", "искам жив", "жив човек", "живо лице", "истински човек", "реален човек", "с човек", "със служител", "с представител",
+    "want a human", "need a human", "talk to a human", "speak to a human", "talk with a human", "speak with a human", "to a human", "to a person", "real person", "real human",
+    "live person", "live agent", "human agent", "representative", "operator", "talk to someone", "speak to someone", "speak with someone", "talk to somebody",
+    "einen menschen", "mit einem menschen", "echten menschen", "einen mitarbeiter", "echte person", "mit einem mitarbeiter", "echten mitarbeiter", "mit jemandem",
+    "hablar con una persona", "hablar con un humano", "hablar con alguien", "persona real", "agente humano", "con un humano", "con una persona", "con un agente", "operador",
+    "parler à un humain", "parler à une personne", "parler à quelqu", "un humain", "une vraie personne", "un conseiller", "opérateur",
+    "insanla", "insan istiyorum", "bir insan", "gerçek biri", "yetkili", "temsilci", "canlı destek", "biriyle",
+    "хочу человека", "нужен человек", "живой человек", "живым человеком", "с человеком", "с сотрудником", "с кем-то", "с кем нибудь", "реальный человек",
+    "상담원", "담당자", "사람과", "사람이랑", "사람하고", "직원과", "직원이랑", "직원하고"];
   var CANCEL_WORDS = ["отказ", "отказвам", "не искам", "спри", "стоп", "cancel", "stop", "never mind",
     "abbrechen", "stopp", "cancelar", "annuler", "iptal", "отмена", "отменить", "취소"];
   // Въпрос за работно време: отговаря се винаги локално от
@@ -333,9 +342,17 @@
   // адрес, телефон, FAQ) се отговарят локално, без AI/сървърна заявка —
   // така демо данните на избрания език (напр. корейски услуги в 원 и
   // 영업시간) не се заменят от сървърните данни на друг бизнес.
-  function wantsLocalFact(text) { var n = normalize(text);
-    return (!!BUSINESS.workingHours && hasWord(n, HOURS_WORDS)) ||       (!!BUSINESS.services.length && (hasWord(n, PRICE_WORDS) || hasWord(n, SERVICE_WORDS))) ||       (!!BUSINESS.address && hasWord(n, ADDRESS_WORDS)) ||       (!!BUSINESS.phone && hasWord(n, PHONE_WORDS)) ||
-      BUSINESS.faq.some(function (f) { return containsAny(n, f.keywords); });   }
+  // Цена/услуга/адрес/телефон се отговарят локално само при КЪСИ въпроси (до 4 думи:
+  // "Колко струва?", "Къде сте?", "Телефон"). По-дълги изречения ("Къде да намеря промоциите ви?",
+  // "Can I call you tomorrow about a wedding?") отиват към AI, който получава същите данни през businessContext.
+  function isShortQuestion(n) { return n.split(" ").filter(Boolean).length <= 4; }
+  function wantsLocalFact(text) { var n = normalize(text), short = isShortQuestion(n);
+    return (!!BUSINESS.workingHours && hasWord(n, HOURS_WORDS)) ||
+      (short && !!BUSINESS.services.length && (hasWord(n, PRICE_WORDS) || hasWord(n, SERVICE_WORDS))) ||
+      (short && !!BUSINESS.address && hasWord(n, ADDRESS_WORDS)) ||
+      (short && !!BUSINESS.phone && hasWord(n, PHONE_WORDS)) ||
+      BUSINESS.faq.some(function (f) { return containsAny(n, f.keywords); });
+  }
 
   function wantsBooking(text) { return hasWord(normalize(text), BOOK_WORDS); }
   function wantsHuman(text) { return hasWord(normalize(text), HUMAN_WORDS); }
