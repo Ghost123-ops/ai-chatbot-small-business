@@ -305,10 +305,20 @@
     "mensch", "mitarbeiter", "persona", "humano", "humain", "personne", "insan", "yetkili"];
   var CANCEL_WORDS = ["отказ", "отказвам", "не искам", "спри", "стоп", "cancel", "stop", "never mind",
     "abbrechen", "stopp", "cancelar", "annuler", "iptal", "отмена", "отменить"];
+  // Въпрос за работно време: отговаря се винаги локално от
+  // BUSINESS.workingHours (в getBotReply), без AI/сървърна заявка.
+  var HOURS_WORDS = ["работно време", "до колко часа работите", "до колко", "работи",
+    "отваря", "затваря", "в колко часа", "колко часа", "кога работ", "отворено",
+    "затворено", "от колко", "opening hours", "open", "close", "hours",
+    "öffnungszeiten", "offen", "geöffnet", "horario", "abierto", "horaires",
+    "ouvert", "çalışma saatleri", "açık", "what time", "when do you", "wann",
+    "a qué hora", "quelle heure", "saat kaçta", "часы работы", "открыто",
+    "работаете", "во сколько", "до скольки"];
   var PHONE_MAX_TRIES = 3;
 
   function wantsBooking(text) { return hasWord(normalize(text), BOOK_WORDS); }
   function wantsHuman(text) { return hasWord(normalize(text), HUMAN_WORDS); }
+  function wantsHours(text) { return hasWord(normalize(text), HOURS_WORDS); }
 
   function isQuickLabel(text) {
     var n = normalize(text);
@@ -322,6 +332,7 @@
   function isOffFlow(rawText, text) {
     var raw = String(rawText);
     if (hasWord(text, CANCEL_WORDS) || isQuickLabel(raw) ||
+        (BUSINESS.workingHours && wantsHours(text)) ||
         raw.indexOf("?") !== -1 || raw.length > 60) return true;
     // На стъпка "телефон" цяло изречение без цифри е въпрос, не номер.
     if (state.leadStep === "phone" && !/\d/.test(raw) && raw.trim().split(/\s+/).length >= 3) return true;
@@ -380,7 +391,7 @@
     if (BUSINESS.services.length && hasWord(text, ["цена", "цени", "колко струва", "колко е", "тариф", "price", "prices", "how much", "cost", "preis", "preise", "was kostet", "precio", "precios", "cuanto cuesta", "cuánto cuesta", "prix", "combien", "fiyat", "ne kadar", "цена", "цены", "сколько стоит"])) {
       return { text: servicesText() };
     }
-    if (BUSINESS.workingHours && hasWord(text, ["работно време", "работи", "отваря", "затваря", "в колко часа", "колко часа", "кога работ", "отворено", "затворено", "до колко", "от колко", "opening hours", "open", "close", "hours", "öffnungszeiten", "offen", "geöffnet", "horario", "abierto", "horaires", "ouvert", "çalışma saatleri", "açık", "what time", "when do you", "wann", "a qué hora", "quelle heure", "saat kaçta", "часы работы", "открыто", "работаете", "во сколько", "до скольки"])) {
+    if (BUSINESS.workingHours && hasWord(text, HOURS_WORDS)) {
       return { text: t("hours") + "\n" + BUSINESS.workingHours };
     }
     if (BUSINESS.address && hasWord(text, ["адрес", "къде", "намирате", "локация", "address", "where", "location", "adresse", "wo ", "dirección", "direccion", "donde", "dónde", "où", "adres", "nerede", "адрес", "где"])) {
@@ -453,8 +464,12 @@
     }
     // Запазването на час (име → телефон) винаги се води локално,
     // за да стигне заявката сигурно до /api/lead.
+    // Работното време се отговаря локално преди AI/сървърната заявка:
+    // „до колко часа работите“, „работно време“ и „opening hours“ не
+    // стигат до /api/chat, а минават през getBotReply по-долу.
+    var isHoursQuestion = !!BUSINESS.workingHours && wantsHours(userText);
     var inLeadFlow = state.leadStep !== null || wantsBooking(userText) || wantsHuman(userText);
-    if (!BUSINESS.apiBase || !window.fetch || inLeadFlow) {
+    if (!BUSINESS.apiBase || !window.fetch || inLeadFlow || isHoursQuestion) {
       setTimeout(function () {
         var r = getBotReply(userText);
         if (r.lead) {
