@@ -9,7 +9,7 @@
  *   <script>window.BUSINESS_CONFIG = { name: "Моят бизнес", ... };</script>
  *   <script src="widget.js"></script>
  *
- * Език: автоматично по страницата/браузъра (bg, en, de, es, fr, tr, ru);
+ * Език: автоматично по страницата/браузъра (bg, en, de, es, fr, tr, ru, ko);
  * форсиране: window.BUSINESS_CONFIG = { language: "en" };
  *
  * Заявки (име+телефон): задайте window.BUSINESS_CONFIG.leadEndpoint
@@ -83,7 +83,7 @@
     });
   }
 
-  // ---------- Езици / Languages (bg, en, de, es, fr, tr, ru) ----------
+  // ---------- Езици / Languages (bg, en, de, es, fr, tr, ru, ko) ----------
   // Езикът се избира автоматично: BUSINESS_CONFIG.language (форсира) ->
   // език на страницата (<html lang>) -> език на браузъра -> en.
   var I18N = {
@@ -205,7 +205,7 @@
       consent: "Вводя номер, вы соглашаетесь, что {business} свяжется с вами по этой заявке.",
       badPhone: "Не удалось распознать номер. Введите номер минимум из 7 цифр или напишите «отмена».",
       cancelled: "Хорошо, заявка отменена. Спрашивайте, если нужно что-то ещё.",
-      leadMessage: "Заявка на запись из чата сайта" }
+      leadMessage: "Заявка на запись из чата сайта" }, ko:{greeting:"안녕하세요! {name}의 가상 도우미입니다. 가격, 영업시간, 예약에 대해 도와드릴 수 있습니다. 무엇을 알고 싶으신가요?", quick:["가격","영업시간","예약하기","주소"], placeholder:"메시지를 입력하세요…", send:"보내기", subtitle:"보통 바로 답변드립니다", launcher:"💬 채팅", openChat:"채팅 열기", closeChat:"채팅 닫기", chatWith:"{name} 채팅", messages:"채팅 메시지", askName:"네, 기꺼이 도와드리겠습니다! 예약을 위해 먼저 성함을 알려 주세요.", askPhone:"감사합니다, {name}님! 확인을 위해 어떤 전화번호로 연락드리면 될까요? (+82 10-1234-5678 형식도 가능합니다)", booked:"완료했습니다, {name}님! 요청을 저장했습니다. 확인을 위해 전화드리겠습니다.[[ 급하시면 {phone}(으)로 전화해 주세요.]]", services:"서비스와 가격은 다음과 같습니다:", hours:"영업시간:", address:"주소는 다음과 같습니다: {address}", phone:"{phone}(으)로 전화하실 수 있습니다.", human:"네, 물론입니다. 담당자가 연락드리겠습니다.[[ {phone}(으)로 전화하셔도 됩니다.]] 성함을 알려 주시겠어요?", thanks:"천만에요! 다른 궁금한 점이 있으시면 편하게 물어보세요.", fallback:"죄송합니다. 잘 이해하지 못했습니다. 가격, 영업시간, 주소, 예약에 대해 도와드릴 수 있습니다. 담당자의 전화를 원하시면 \"예약하기\"라고 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", leadFailed:"전송에 실패했습니다. 전화번호를 다시 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", consent:"전화번호를 입력하시면 {business}에서 이 요청과 관련해 연락드리는 데 동의하시는 것입니다.", badPhone:"전화번호를 확인할 수 없습니다. +82 10-1234-5678처럼 최소 7자리 숫자로 입력하시거나 \"취소\"라고 입력해 주세요.", cancelled:"알겠습니다. 요청을 취소했습니다. 다른 궁금한 점이 있으시면 물어보세요.", leadMessage:"웹사이트 채팅을 통한 예약 요청"}
   };
 
   function detectLanguage() {
@@ -300,11 +300,11 @@
   var BOOK_WORDS = ["запаз", "запиш", "запис", "резервац", "резервир", "искам час",
     "свободен час", "свободни часове", "свободни ли", "час за ",
     "book", "booking", "appointment", "reserve", "reservation", "termin", "buchen", "reservar",
-    "cita", "rendez-vous", "rendez vous", "réserver", "randevu", "записаться", "запись", "записать"];
+    "cita", "rendez-vous", "rendez vous", "réserver", "randevu", "записаться", "запись", "записать", "예약", "예약하기"];
   var HUMAN_WORDS = ["човек", "оператор", "служител", "реален", "human", "person", "agent",
-    "mensch", "mitarbeiter", "persona", "humano", "humain", "personne", "insan", "yetkili"];
+    "mensch", "mitarbeiter", "persona", "humano", "humain", "personne", "insan", "yetkili", "담당자", "상담원", "человек", "사람"];
   var CANCEL_WORDS = ["отказ", "отказвам", "не искам", "спри", "стоп", "cancel", "stop", "never mind",
-    "abbrechen", "stopp", "cancelar", "annuler", "iptal", "отмена", "отменить"];
+    "abbrechen", "stopp", "cancelar", "annuler", "iptal", "отмена", "отменить", "취소"];
   // Въпрос за работно време: отговаря се винаги локално от
   // BUSINESS.workingHours (в getBotReply), без AI/сървърна заявка.
   var HOURS_WORDS = [
@@ -319,7 +319,7 @@
     "horario", "a qué hora abren", "a qué hora cierran", "a que hora abren", "a que hora cierran",
     "horaires", "quelle heure", "à quelle heure", "heures d'ouverture",
     "çalışma saatleri", "saat kaçta", "kaçta açıl", "kaçta kapan",
-    "часы работы", "график работы", "режим работы", "во сколько", "до скольки", "когда работаете"
+    "часы работы", "график работы", "режим работы", "во сколько", "до скольки", "когда работаете", "영업시간", "몇 시까지", "몇 시에 여", "몇 시에 닫"
   ];
   var PHONE_MAX_TRIES = 3;
 
@@ -346,7 +346,7 @@
     return false;
   }
 
-  function validPhone(raw) {
+  /* Телефон: 7-15 цифри; корейски +82 10-1234-5678 и 010-1234-5678 са валидни. */ function validPhone(raw) {
     var digits = String(raw).replace(/\D/g, "");
     return digits.length >= 7 && digits.length <= 15 && /^[\d\s()+\-./]+$/.test(String(raw).trim());
   }
@@ -395,25 +395,25 @@
       state.leadStep = "name";
       return { text: t("human") };
     }
-    if (BUSINESS.services.length && hasWord(text, ["цена", "цени", "колко струва", "колко е", "тариф", "price", "prices", "how much", "cost", "preis", "preise", "was kostet", "precio", "precios", "cuanto cuesta", "cuánto cuesta", "prix", "combien", "fiyat", "ne kadar", "цена", "цены", "сколько стоит"])) {
+    if (BUSINESS.services.length && hasWord(text, ["가격", "얼마", "цена", "цени", "колко струва", "колко е", "тариф", "price", "prices", "how much", "cost", "preis", "preise", "was kostet", "precio", "precios", "cuanto cuesta", "cuánto cuesta", "prix", "combien", "fiyat", "ne kadar", "цена", "цены", "сколько стоит"])) {
       return { text: servicesText() };
     }
     if (BUSINESS.workingHours && hasWord(text, HOURS_WORDS)) {
       return { text: t("hours") + "\n" + BUSINESS.workingHours };
     }
-    if (BUSINESS.address && hasWord(text, ["адрес", "къде", "намирате", "локация", "address", "where", "location", "adresse", "wo ", "dirección", "direccion", "donde", "dónde", "où", "adres", "nerede", "адрес", "где"])) {
+    if (BUSINESS.address && hasWord(text, ["주소", "어디", "адрес", "къде", "намирате", "локация", "address", "where", "location", "adresse", "wo ", "dirección", "direccion", "donde", "dónde", "où", "adres", "nerede", "адрес", "где"])) {
       return { text: t("address") };
     }
-    if (BUSINESS.services.length && hasWord(text, ["услуг", "предлагате", "правите", "подстригване", "брада", "бръснене", "service", "services", "haircut", "beard", "leistung", "leistungen", "servicio", "servicios", "prestation", "hizmet", "услуги", "стрижка"])) {
+    if (BUSINESS.services.length && hasWord(text, ["서비스", "헤어컷", "услуг", "предлагате", "правите", "подстригване", "брада", "бръснене", "service", "services", "haircut", "beard", "leistung", "leistungen", "servicio", "servicios", "prestation", "hizmet", "услуги", "стрижка"])) {
       return { text: servicesText() };
     }
-    if (BUSINESS.phone && hasWord(text, ["телефон", "обаждане", "звънна", "контакт", "phone", "call", "contact", "telefon", "anrufen", "teléfono", "telefono", "llamar", "téléphone", "appeler", "telefon", "ara", "телефон", "позвонить", "контакт"])) {
+    if (BUSINESS.phone && hasWord(text, ["전화", "연락처", "телефон", "обаждане", "звънна", "контакт", "phone", "call", "contact", "telefon", "anrufen", "teléfono", "telefono", "llamar", "téléphone", "appeler", "telefon", "ara", "телефон", "позвонить", "контакт"])) {
       return { text: t("phone") };
     }
-    if (hasWord(text, ["здравей", "здрасти", "добър ден", "добро утро", "добър вечер", "hello", "hi", "hey", "hallo", "guten tag", "hola", "buenos", "bonjour", "salut", "merhaba", "selam", "здравствуйте", "привет", "добрый день"])) {
+    if (hasWord(text, ["안녕하세요", "안녕", "здравей", "здрасти", "добър ден", "добро утро", "добър вечер", "hello", "hi", "hey", "hallo", "guten tag", "hola", "buenos", "bonjour", "salut", "merhaba", "selam", "здравствуйте", "привет", "добрый день"])) {
       return { text: GREETING };
     }
-    if (hasWord(text, ["благодаря", "мерси", "thank", "thanks", "danke", "gracias", "merci", "teşekkür", "tesekkur", "спасибо"])) {
+    if (hasWord(text, ["감사합니다", "감사", "благодаря", "мерси", "thank", "thanks", "danke", "gracias", "merci", "teşekkür", "tesekkur", "спасибо"])) {
       return { text: t("thanks") };
     }
 
