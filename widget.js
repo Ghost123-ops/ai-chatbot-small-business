@@ -319,9 +319,21 @@
     "horario", "a qué hora abren", "a qué hora cierran", "a que hora abren", "a que hora cierran",
     "horaires", "quelle heure", "à quelle heure", "heures d'ouverture",
     "çalışma saatleri", "saat kaçta", "kaçta açıl", "kaçta kapan",
-    "часы работы", "график работы", "режим работы", "во сколько", "до скольки", "когда работаете", "영업시간", "몇 시까지", "몇 시에 여", "몇 시에 닫"
+    "часы работы", "график работы", "режим работы", "во сколько", "до скольки", "когда работаете", "영업시간", "영업 시간", "몇 시까지", "몇 시에 열", "몇시에 열", "몇시에열", "몇 시에 여", "몇시에 여", "몇 시에 닫", "몇시에 닫", "언제 열", "언제 여", "몇 시부터", "몇시부터", "문 여는 시간", "문 닫는 시간", "문 열어요", "오픈 시간", "몇 시 오픈", "몇시에 오픈"
   ];
+  var PRICE_WORDS = ["가격", "얼마", "цена", "цени", "колко струва", "колко е", "тариф", "price", "prices", "how much", "cost", "preis", "preise", "was kostet", "precio", "precios", "cuanto cuesta", "cuánto cuesta", "prix", "combien", "fiyat", "ne kadar", "цены", "сколько стоит"];
+  var SERVICE_WORDS = ["서비스", "헤어컷", "커트", "면도", "수염", "услуг", "предлагате", "правите", "подстригване", "брада", "бръснене", "service", "services", "haircut", "beard", "leistung", "leistungen", "servicio", "servicios", "prestation", "hizmet", "услуги", "стрижка"];
+  var ADDRESS_WORDS = ["주소", "어디", "адрес", "къде", "намирате", "локация", "address", "where", "location", "adresse", "wo ", "dirección", "direccion", "donde", "dónde", "où", "adres", "nerede", "где"];
+  var PHONE_WORDS = ["전화", "전화번호", "연락처", "телефон", "обаждане", "звънна", "контакт", "phone", "call", "contact", "telefon", "anrufen", "teléfono", "telefono", "llamar", "téléphone", "appeler", "ara", "позвонить"];
   var PHONE_MAX_TRIES = 3;
+
+  // Факти от конфигурацията на бизнеса (работно време, цени/услуги,
+  // адрес, телефон, FAQ) се отговарят локално, без AI/сървърна заявка —
+  // така демо данните на избрания език (напр. корейски услуги в 원 и
+  // 영업시간) не се заменят от сървърните данни на друг бизнес.
+  function wantsLocalFact(text) { var n = normalize(text);
+    return (!!BUSINESS.workingHours && hasWord(n, HOURS_WORDS)) ||       (!!BUSINESS.services.length && (hasWord(n, PRICE_WORDS) || hasWord(n, SERVICE_WORDS))) ||       (!!BUSINESS.address && hasWord(n, ADDRESS_WORDS)) ||       (!!BUSINESS.phone && hasWord(n, PHONE_WORDS)) ||
+      BUSINESS.faq.some(function (f) { return containsAny(n, f.keywords); });   }
 
   function wantsBooking(text) { return hasWord(normalize(text), BOOK_WORDS); }
   function wantsHuman(text) { return hasWord(normalize(text), HUMAN_WORDS); }
@@ -395,19 +407,19 @@
       state.leadStep = "name";
       return { text: t("human") };
     }
-    if (BUSINESS.services.length && hasWord(text, ["가격", "얼마", "цена", "цени", "колко струва", "колко е", "тариф", "price", "prices", "how much", "cost", "preis", "preise", "was kostet", "precio", "precios", "cuanto cuesta", "cuánto cuesta", "prix", "combien", "fiyat", "ne kadar", "цена", "цены", "сколько стоит"])) {
+    if (BUSINESS.services.length && hasWord(text, PRICE_WORDS)) {
       return { text: servicesText() };
     }
     if (BUSINESS.workingHours && hasWord(text, HOURS_WORDS)) {
       return { text: t("hours") + "\n" + BUSINESS.workingHours };
     }
-    if (BUSINESS.address && hasWord(text, ["주소", "어디", "адрес", "къде", "намирате", "локация", "address", "where", "location", "adresse", "wo ", "dirección", "direccion", "donde", "dónde", "où", "adres", "nerede", "адрес", "где"])) {
+    if (BUSINESS.address && hasWord(text, ADDRESS_WORDS)) {
       return { text: t("address") };
     }
-    if (BUSINESS.services.length && hasWord(text, ["서비스", "헤어컷", "услуг", "предлагате", "правите", "подстригване", "брада", "бръснене", "service", "services", "haircut", "beard", "leistung", "leistungen", "servicio", "servicios", "prestation", "hizmet", "услуги", "стрижка"])) {
+    if (BUSINESS.services.length && hasWord(text, SERVICE_WORDS)) {
       return { text: servicesText() };
     }
-    if (BUSINESS.phone && hasWord(text, ["전화", "연락처", "телефон", "обаждане", "звънна", "контакт", "phone", "call", "contact", "telefon", "anrufen", "teléfono", "telefono", "llamar", "téléphone", "appeler", "telefon", "ara", "телефон", "позвонить", "контакт"])) {
+    if (BUSINESS.phone && hasWord(text, PHONE_WORDS)) {
       return { text: t("phone") };
     }
     if (hasWord(text, ["안녕하세요", "안녕", "здравей", "здрасти", "добър ден", "добро утро", "добър вечер", "hello", "hi", "hey", "hallo", "guten tag", "hola", "buenos", "bonjour", "salut", "merhaba", "selam", "здравствуйте", "привет", "добрый день"])) {
@@ -471,12 +483,12 @@
     }
     // Запазването на час (име → телефон) винаги се води локално,
     // за да стигне заявката сигурно до /api/lead.
-    // Работното време се отговаря локално преди AI/сървърната заявка:
+    // Фактите за бизнеса (работно време, цени/услуги, адрес, телефон, FAQ) се отговарят локално преди AI/сървърната заявка:
     // „до колко часа работите“, „работно време“ и „opening hours“ не
     // стигат до /api/chat, а минават през getBotReply по-долу.
-    var isHoursQuestion = !!BUSINESS.workingHours && wantsHours(userText);
+    var isLocalFactQuestion = wantsLocalFact(userText);
     var inLeadFlow = state.leadStep !== null || wantsBooking(userText) || wantsHuman(userText);
-    if (!BUSINESS.apiBase || !window.fetch || inLeadFlow || isHoursQuestion) {
+    if (!BUSINESS.apiBase || !window.fetch || inLeadFlow || isLocalFactQuestion) {
       setTimeout(function () {
         var r = getBotReply(userText);
         if (r.lead) {
