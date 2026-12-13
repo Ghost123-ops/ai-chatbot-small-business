@@ -52,7 +52,7 @@
     ],
     leadEndpoint: "", // напр. "https://example.com/api/leads" — празно = само localStorage
     apiBase: "", // v2: адрес на сървъра, напр. "https://chat.example.com" — празно = демо режим
-    businessId: "", // v2: кой бизнес обслужва този widget (от server/businesses.json)
+    businessId: "", // v2: кой бизнес обслужва този widget (идентификатор за частния backend)
     faq: [
       {
         keywords: ["паркинг", "паркира"],
@@ -443,7 +443,7 @@
     leadSubmitting=true;
     var url = BUSINESS.leadEndpoint || (BUSINESS.apiBase ? BUSINESS.apiBase.replace(/\/$/,"")+"/api/lead" : "");
     if (!url || !window.fetch) { leadSubmitting=false; return Promise.reject(new Error("no endpoint")); }
-    var payload = BUSINESS.leadEndpoint ? {name:name,phone:phone,business:BUSINESS.name,source:"website-chat-widget",createdAt:new Date().toISOString()} : {name:name,phone:phone,businessId:BUSINESS.businessId||undefined,message:t("leadMessage"),language:LANG};
+    var payload = BUSINESS.leadEndpoint ? {name:name,phone:phone,business:BUSINESS.name,source:"website-chat-widget",createdAt:new Date().toISOString()} : {name:name,phone:phone,businessId:BUSINESS.businessId||undefined,message:t("leadMessage"),language:LANG,business:BUSINESS.name,businessContext:businessContext()};
     return window.fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
       .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r; })
       .finally(function(){ leadSubmitting=false; });
@@ -470,6 +470,17 @@
     });
     messagesEl.appendChild(wrap);
     messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  // Данни за бизнеса за AI контекста (без apiBase/leadEndpoint/тайни).
+  // Така при language:"ko" корейските демо данни от BUSINESS_CONFIG
+  // (име, адрес, услуги в ₩, FAQ) стигат до сървъра, а не само businessId.
+  function businessContext() {
+    var ctx = { language: LANG, businessId: BUSINESS.businessId || "" };
+    ["name", "tagline", "phone", "address", "workingHours", "services", "faq"].forEach(function(k) {
+      if (BUSINESS[k] != null) ctx[k] = BUSINESS[k];
+    });
+    return ctx;
   }
 
   function botRespond(userText) {
@@ -514,7 +525,8 @@
         message: userText,
         language: LANG,
         history: state.history,
-        businessId: BUSINESS.businessId || undefined
+        businessId: BUSINESS.businessId || undefined,
+            businessContext: businessContext()
       })
     })
       .then(function (res) {
@@ -624,5 +636,5 @@
   }
 
   // За тестове и бъдеща интеграция.
-  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, BUSINESS: BUSINESS, language: LANG, _state: state };
+  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, businessContext: businessContext, BUSINESS: BUSINESS, language: LANG, _state: state };
 })();
