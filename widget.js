@@ -1,5 +1,5 @@
 /*
- * AI чат widget за малък бизнес — лек прототип (демо)
+ * Volt AI Chatbot за малък бизнес — лек, вграждаем чат (демо + пълна версия)
  *
  * Вграждане в сайт (един ред преди </body>):
  *   <script src="widget.js"></script>
@@ -89,7 +89,7 @@
   // Езикът се избира автоматично: BUSINESS_CONFIG.language (форсира) ->
   // език на страницата (<html lang>) -> език на браузъра -> en.
   var I18N = {
-    bg: { greeting: "Здравейте! Аз съм виртуалният асистент на {name}. Мога да помогна с цени, работно време и запазване на час. Какво ви интересува?",
+    bg: { greeting: "Здравейте! Аз съм Volt AI Chatbot, виртуалният асистент на {name}. Мога да помогна с цени, работно време и запазване на час. Какво ви интересува?",
       quick: ["Цени", "Работно време", "Запази час", "Адрес"], placeholder: "Напишете съобщение…", send: "Изпрати",
       subtitle: "Обикновено отговаряме веднага", launcher: "💬 Чат", openChat: "Отвори чата", closeChat: "Затвори чата",
       chatWith: "Чат с {name}", messages: "Съобщения в чата",
@@ -100,13 +100,13 @@
       phone: "Можете да ни се обадите на {phone}.",
       human: "Разбира се — човек от екипа ще се свърже с вас.[[ Можете и да звъннете на {phone}.]] Как се казвате?",
       thanks: "Моля! Ако имате друг въпрос, питайте спокойно.",
-      fallback: "Извинете, не съм сигурен, че разбрах. Мога да помогна с цени, работно време, адрес и запазване на час. Ако искате човек от екипа да ви се обади, напишете „запази час“[[ или звъннете на {phone}]].",
+      aiError: "Съжалявам, AI услугата (Gemini) се забави или върна грешка. Опитайте отново след малко или се свържете директно с бизнеса.", fallback: "Извинете, не съм сигурен, че разбрах. Мога да помогна с цени, работно време, адрес и запазване на час. Ако искате човек от екипа да ви се обади, напишете „запази час“[[ или звъннете на {phone}]].",
       leadFailed: "Изпращането не успя. Моля, напишете телефона си отново[[ или се обадете на {phone}]].",
       consent: "Като въведете номера си, се съгласявате {business} да се свърже с вас във връзка със заявката.",
       badPhone: "Не мога да разпозная този телефон. Моля, въведете номер с поне 7 цифри, напр. +359 88 123 4567, или напишете „отказ“.",
       cancelled: "Добре, отказах заявката. Ако се нуждаете от нещо друго, питайте.",
       leadMessage: "Заявка за час от чата на сайта" },
-    en: { greeting: "Hello! I am the virtual assistant of {name}. I can help with prices, opening hours and booking an appointment. What would you like to know?",
+    en: { greeting: "Hello! I am Volt AI Chatbot, the virtual assistant of {name}. I can help with prices, opening hours and booking an appointment. What would you like to know?",
       quick: ["Prices", "Opening hours", "Book appointment", "Address"], placeholder: "Type a message…", send: "Send",
       subtitle: "We usually reply right away", launcher: "💬 Chat", openChat: "Open chat", closeChat: "Close chat",
       chatWith: "Chat with {name}", messages: "Chat messages",
@@ -123,7 +123,7 @@
       badPhone: "I could not recognise that phone number. Please enter a number with at least 7 digits, or type \"cancel\".",
       cancelled: "Okay, I cancelled the request. Feel free to ask anything else.",
       leadMessage: "Appointment request from the website chat" },
-    de: { greeting: "Hallo! Ich bin der virtuelle Assistent von {name}. Ich helfe mit Preisen, Öffnungszeiten und Terminbuchung. Was möchten Sie wissen?",
+    de: { greeting: "Hallo! Ich bin Volt AI Chatbot, der virtuelle Assistent von {name}. Ich helfe mit Preisen, Öffnungszeiten und Terminbuchung. Was möchten Sie wissen?",
       quick: ["Preise", "Öffnungszeiten", "Termin buchen", "Adresse"], placeholder: "Nachricht schreiben…", send: "Senden",
       subtitle: "Wir antworten meist sofort", launcher: "💬 Chat", openChat: "Chat öffnen", closeChat: "Chat schließen",
       chatWith: "Chat mit {name}", messages: "Chatnachrichten",
@@ -134,13 +134,13 @@
       phone: "Sie erreichen uns unter {phone}.",
       human: "Natürlich — jemand aus unserem Team meldet sich bei Ihnen.[[ Sie können auch unter {phone} anrufen.]] Wie heißen Sie?",
       thanks: "Gern geschehen! Fragen Sie ruhig weiter.",
-      fallback: "Entschuldigung, das habe ich nicht ganz verstanden. Ich helfe mit Preisen, Öffnungszeiten, Adresse und Terminbuchung. Schreiben Sie \"Termin buchen\"[[ oder rufen Sie {phone} an]].",
+      aiError: "Entschuldigung, der KI-Dienst (Gemini) hat zu lange gebraucht oder einen Fehler gemeldet. Bitte versuchen Sie es gleich noch einmal oder kontaktieren Sie das Unternehmen direkt.", fallback: "Entschuldigung, das habe ich nicht ganz verstanden. Ich helfe mit Preisen, Öffnungszeiten, Adresse und Terminbuchung. Schreiben Sie \"Termin buchen\"[[ oder rufen Sie {phone} an]].",
       leadFailed: "Das Senden hat nicht geklappt. Bitte geben Sie Ihre Telefonnummer erneut ein[[ oder rufen Sie {phone} an]].",
       consent: "Mit der Eingabe Ihrer Nummer stimmen Sie zu, dass {business} Sie wegen dieser Anfrage kontaktiert.",
       badPhone: "Diese Telefonnummer konnte ich nicht erkennen. Bitte geben Sie eine Nummer mit mindestens 7 Ziffern ein oder schreiben Sie \"abbrechen\".",
       cancelled: "In Ordnung, die Anfrage ist abgebrochen. Fragen Sie gern weiter.",
       leadMessage: "Terminanfrage aus dem Website-Chat" },
-    es: { greeting: "¡Hola! Soy el asistente virtual de {name}. Puedo ayudar con precios, horario y reservas. ¿Qué quiere saber?",
+    es: { greeting: "¡Hola! Soy Volt AI Chatbot, el asistente virtual de {name}. Puedo ayudar con precios, horario y reservas. ¿Qué quiere saber?",
       quick: ["Precios", "Horario", "Reservar cita", "Dirección"], placeholder: "Escriba un mensaje…", send: "Enviar",
       subtitle: "Solemos responder enseguida", launcher: "💬 Chat", openChat: "Abrir chat", closeChat: "Cerrar chat",
       chatWith: "Chat con {name}", messages: "Mensajes del chat",
@@ -151,13 +151,13 @@
       phone: "Puede llamarnos al {phone}.",
       human: "Claro — una persona de nuestro equipo se pondrá en contacto.[[ También puede llamar al {phone}.]] ¿Cómo se llama?",
       thanks: "¡De nada! Pregunte lo que necesite.",
-      fallback: "Perdón, no estoy seguro de haber entendido. Puedo ayudar con precios, horario, dirección y reservas. Escriba \"reservar cita\"[[ o llame al {phone}]].",
+      aiError: "Perdón, el servicio de IA (Gemini) tardó demasiado o devolvió un error. Inténtelo de nuevo en un momento o contacte directamente con el negocio.", fallback: "Perdón, no estoy seguro de haber entendido. Puedo ayudar con precios, horario, dirección y reservas. Escriba \"reservar cita\"[[ o llame al {phone}]].",
       leadFailed: "No se pudo enviar. Escriba su teléfono de nuevo[[ o llame al {phone}]].",
       consent: "Al escribir su número acepta que {business} le contacte en relación con esta solicitud.",
       badPhone: "No he reconocido ese teléfono. Escriba un número con al menos 7 dígitos o escriba \"cancelar\".",
       cancelled: "De acuerdo, he cancelado la solicitud. Pregunte lo que necesite.",
       leadMessage: "Solicitud de cita desde el chat del sitio" },
-    fr: { greeting: "Bonjour ! Je suis l'assistant virtuel de {name}. Je peux aider avec les prix, les horaires et les rendez-vous. Que souhaitez-vous savoir ?",
+    fr: { greeting: "Bonjour ! Je suis Volt AI Chatbot, l'assistant virtuel de {name}. Je peux aider avec les prix, les horaires et les rendez-vous. Que souhaitez-vous savoir ?",
       quick: ["Prix", "Horaires", "Prendre rendez-vous", "Adresse"], placeholder: "Écrivez un message…", send: "Envoyer",
       subtitle: "Nous répondons en général tout de suite", launcher: "💬 Chat", openChat: "Ouvrir le chat", closeChat: "Fermer le chat",
       chatWith: "Chat avec {name}", messages: "Messages du chat",
@@ -168,13 +168,13 @@
       phone: "Vous pouvez nous appeler au {phone}.",
       human: "Bien sûr — une personne de notre équipe vous contactera.[[ Vous pouvez aussi appeler le {phone}.]] Comment vous appelez-vous ?",
       thanks: "Avec plaisir ! N'hésitez pas à poser d'autres questions.",
-      fallback: "Pardon, je ne suis pas sûr d'avoir compris. Je peux aider avec les prix, les horaires, l'adresse et les rendez-vous. Écrivez \"prendre rendez-vous\"[[ ou appelez le {phone}]].",
+      aiError: "Pardon, le service d'IA (Gemini) a expiré ou renvoyé une erreur. Réessayez dans un instant ou contactez directement l'entreprise.", fallback: "Pardon, je ne suis pas sûr d'avoir compris. Je peux aider avec les prix, les horaires, l'adresse et les rendez-vous. Écrivez \"prendre rendez-vous\"[[ ou appelez le {phone}]].",
       leadFailed: "L'envoi a échoué. Saisissez à nouveau votre numéro[[ ou appelez le {phone}]].",
       consent: "En saisissant votre numéro, vous acceptez que {business} vous contacte au sujet de cette demande.",
       badPhone: "Je n'ai pas reconnu ce numéro. Saisissez un numéro d'au moins 7 chiffres ou écrivez \"annuler\".",
       cancelled: "D'accord, j'ai annulé la demande. N'hésitez pas à poser d'autres questions.",
       leadMessage: "Demande de rendez-vous depuis le chat du site" },
-    tr: { greeting: "Merhaba! Ben {name} sanal asistanıyım. Fiyatlar, çalışma saatleri ve randevu konusunda yardımcı olabilirim. Ne öğrenmek istersiniz?",
+    tr: { greeting: "Merhaba! Ben Volt AI Chatbot, {name} sanal asistanıyım. Fiyatlar, çalışma saatleri ve randevu konusunda yardımcı olabilirim. Ne öğrenmek istersiniz?",
       quick: ["Fiyatlar", "Çalışma saatleri", "Randevu al", "Adres"], placeholder: "Mesaj yazın…", send: "Gönder",
       subtitle: "Genellikle hemen cevap veririz", launcher: "💬 Sohbet", openChat: "Sohbeti aç", closeChat: "Sohbeti kapat",
       chatWith: "{name} ile sohbet", messages: "Sohbet mesajları",
@@ -185,7 +185,7 @@
       phone: "Bizi {phone} numarasından arayabilirsiniz.",
       human: "Elbette — ekibimizden biri sizinle iletişime geçecek.[[ Bizi {phone} numarasından da arayabilirsiniz.]] Adınız nedir?",
       thanks: "Rica ederim! Başka sorunuz varsa çekinmeyin.",
-      fallback: "Üzgünüm, tam anlayamadım. Fiyatlar, çalışma saatleri, adres ve randevu konusunda yardımcı olabilirim. \"Randevu al\" yazın[[ veya {phone} numarasını arayın]].",
+      aiError: "Üzgünüm, yapay zekâ hizmeti (Gemini) zaman aşımına uğradı veya hata döndürdü. Lütfen birazdan tekrar deneyin ya da işletmeyle doğrudan iletişime geçin.", fallback: "Üzgünüm, tam anlayamadım. Fiyatlar, çalışma saatleri, adres ve randevu konusunda yardımcı olabilirim. \"Randevu al\" yazın[[ veya {phone} numarasını arayın]].",
       leadFailed: "Gönderilemedi. Lütfen telefon numaranızı tekrar yazın[[ veya {phone} numarasını arayın]].",
       consent: "Numaranızı yazarak {business} işletmesinin bu talep için sizinle iletişime geçmesini kabul etmiş olursunuz.",
       badPhone: "Bu telefon numarasını anlayamadım. Lütfen en az 7 haneli bir numara yazın ya da \"iptal\" yazın.",
@@ -202,7 +202,7 @@
       phone: "Вы можете позвонить нам: {phone}.",
       human: "Конечно — человек из нашей команды свяжется с вами.[[ Можно также позвонить: {phone}.]] Как вас зовут?",
       thanks: "Пожалуйста! Спрашивайте, если есть ещё вопросы.",
-      fallback: "Извините, я не уверен, что понял. Могу помочь с ценами, часами работы, адресом и записью. Напишите «записаться»[[ или позвоните: {phone}]].",
+      aiError: "Извините, ИИ-сервис (Gemini) не ответил вовремя или вернул ошибку. Попробуйте ещё раз чуть позже или свяжитесь с бизнесом напрямую.", fallback: "Извините, я не уверен, что понял. Могу помочь с ценами, часами работы, адресом и записью. Напишите «записаться»[[ или позвоните: {phone}]].",
       leadFailed: "Не удалось отправить. Введите номер ещё раз[[ или позвоните: {phone}]].",
       consent: "Вводя номер, вы соглашаетесь, что {business} свяжется с вами по этой заявке.",
       badPhone: "Не удалось распознать номер. Введите номер минимум из 7 цифр или напишите «отмена».",
@@ -443,7 +443,7 @@
     leadSubmitting=true;
     var url = BUSINESS.leadEndpoint || (BUSINESS.apiBase ? BUSINESS.apiBase.replace(/\/$/,"")+"/api/lead" : "");
     if (!url || !window.fetch) { leadSubmitting=false; return Promise.reject(new Error("no endpoint")); }
-    var payload = BUSINESS.leadEndpoint ? {name:name,phone:phone,business:BUSINESS.name,source:"website-chat-widget",createdAt:new Date().toISOString()} : {name:name,phone:phone,businessId:BUSINESS.businessId||undefined,message:t("leadMessage"),language:LANG,business:BUSINESS.name,businessContext:businessContext()};
+    var payload = BUSINESS.leadEndpoint ? {name:name,phone:phone,business:BUSINESS.name,source:"website-chat-widget",language:LANG,businessId:BUSINESS.businessId||"",market:market(),createdAt:new Date().toISOString()} : {name:name,phone:phone,businessId:BUSINESS.businessId||undefined,message:t("leadMessage"),language:LANG,market:market(),business:BUSINESS.name,businessContext:businessContext()};
     return window.fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
       .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r; })
       .finally(function(){ leadSubmitting=false; });
@@ -475,8 +475,8 @@
   // Данни за бизнеса за AI контекста (без apiBase/leadEndpoint/тайни).
   // Така при language:"ko" корейските демо данни от BUSINESS_CONFIG
   // (име, адрес, услуги в ₩, FAQ) стигат до сървъра, а не само businessId.
-  function businessContext() {
-    var ctx = { language: LANG, businessId: BUSINESS.businessId || "" };
+  function market() { return BUSINESS.market || ({ bg: "bg", en: "en", de: "de", es: "es", fr: "fr", tr: "tr", ru: "ru", ko: "kr" })[LANG] || LANG; }  function businessContext() {
+    var ctx = { language: LANG, businessId: BUSINESS.businessId || "", market: market() };
     ["name", "tagline", "phone", "address", "workingHours", "services", "faq"].forEach(function(k) {
       if (BUSINESS[k] != null) ctx[k] = BUSINESS[k];
     });
@@ -517,15 +517,16 @@
       }, 450);
       return;
     }
-    // v2: истински AI през сървъра; при грешка — демо отговори.
-    window.fetch(BUSINESS.apiBase.replace(/\/$/, "") + "/api/chat", {
+    // Volt AI Chatbot: истински AI (Gemini) през сървъра; при timeout/грешка — ясно съобщение (aiError), без тих демо fallback.
+    var controller = window.AbortController ? new AbortController() : null;     var timeoutId = controller ? setTimeout(function () { controller.abort(); }, BUSINESS.chatTimeoutMs || 20000) : null;
+    window.fetch(BUSINESS.apiBase.replace(/\/$/, "") + "/api/chat", { signal: controller ? controller.signal : undefined,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         message: userText,
         language: LANG,
         history: state.history,
-        businessId: BUSINESS.businessId || undefined,
+        businessId: BUSINESS.businessId || undefined, market: market(),
             businessContext: businessContext()
       })
     })
@@ -535,9 +536,9 @@
       })
       .then(function (data) {
         if (!data || !data.reply) throw new Error("празен отговор");
-        show(data.reply);
+        if (timeoutId) clearTimeout(timeoutId); show(data.reply);
       })
-      .catch(function () { show(getBotReply(userText).text); });
+      .catch(function () { if (timeoutId) clearTimeout(timeoutId); show(t("aiError"), true); });
   }
 
   function handleUserText(text) {
