@@ -170,8 +170,8 @@
         });
       }
       window.BUSINESS_CONFIG = config;
-      if (lang === "en" || lang === "ko") {
-        document.title = lang === "ko"
+      var SEO = { bg: { title: "Volt AI Chatbot — чатбот за уебсайт на малък бизнес | Отговаря на клиенти 24/7", description: "Volt AI Chatbot — чат за сайта на малък бизнес: отговаря за цени, работно време и адрес и събира име и телефон за запитвания.", locale: "bg_BG" }, en: { title: "Volt AI Chatbot — website chatbot for small businesses | Answers customers 24/7", description: "Volt AI Chatbot — a website chat for small businesses that answers questions about prices, opening hours and address 24/7 and sends name-and-phone enquiries.", locale: "en_US" }, ko: { title: "Volt AI Chatbot — 소상공인을 위한 웹사이트 챗봇 | 24/7 고객 응대", description: "Volt AI Chatbot — 가격, 영업시간, 주소를 24/7 안내하고 이름과 전화번호 문의를 전달하는 소상공인용 웹사이트 채팅입니다.", locale: "ko_KR" } }; var seo = SEO[lang] || SEO.bg; document.title = seo.title; document.documentElement.lang = lang; [["description", seo.description], ["og:title", seo.title], ["og:description", seo.description], ["og:locale", seo.locale], ["twitter:title", seo.title], ["twitter:description", seo.description]].forEach(function (pair) { var el = document.querySelector('meta[name="' + pair[0] + '"], meta[property="' + pair[0] + '"]'); if (el) el.setAttribute("content", pair[1]); }); if (lang === "en" || lang === "ko") {
+        if (false) document.title = lang === "ko"
           ? "소규모 사업을 위한 웹사이트 챗봇 | 24/7 고객 응대"
           : "Website chatbot for small businesses | Answers customers 24/7";
         document.querySelectorAll("[data-" + lang + "]").forEach(function (el) { el.textContent = el.getAttribute("data-" + lang); });
