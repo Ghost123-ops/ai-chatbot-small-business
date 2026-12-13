@@ -1,6 +1,6 @@
-# Volt AI Chatbot — AI Chat Widget for Small Businesses
+# Volt AI Chatbot — AI Chat Widget for Businesses
 
-Volt AI Chatbot is a lightweight, embeddable website chat for small businesses — in **8 languages**.
+Volt AI Chatbot is a lightweight, embeddable website chat for businesses — in **8 languages**.
 Customers tap the chat button, ask about prices, opening hours and address, or
 book an appointment, and get an instant answer — even at 23:00, when nobody is
 at the phone. When a customer wants an appointment, the chat collects their
@@ -13,7 +13,7 @@ version loads Korean demo business data: name, Seoul address, services in ₩ an
 
 ## Who is it for?
 
-Almost any small business that gets the same questions every day:
+Almost any business that gets the same questions every day:
 
 - 💇 Salon, barbershop, beauty studio
 - 🛍️ Shop, online store
@@ -161,15 +161,15 @@ The production backend is private and is not part of this repo.
 
 ## Contact
 
-- Facebook: https://www.facebook.com/profile.php?id=61556804540593
-- Instagram: https://www.instagram.com/nuri11111111/
+- Facebook: https://www.facebook.com/profile.php?id=61579228075658
+- Instagram: https://www.instagram.com/aibot.business/
 - Live demo: https://ghost123-ops.github.io/ai-chatbot-small-business/
 
 ---
 
 ## Накратко на български
 
-Volt AI Chatbot — лек чат за уебсайт на малък бизнес на 8 езика (bg, en, de, es, fr, tr, ru, ko).
+Volt AI Chatbot — лек чат за бизнеси на 8 езика (bg, en, de, es, fr, tr, ru, ko).
 Отговаря веднага за цени, работно време и адрес и събира име и телефон за
 запитвания и часове — заявките стигат до собственика (имейл/Telegram/CRM).
 Става за салон, барбършоп, магазин, ресторант, автосервиз, клиника, хотел,
