@@ -45,8 +45,11 @@ are given in the customer's language.
 
 | Package | Price |
 |---|---|
-| **Starter** — website chat with your services & prices, name+phone lead capture, setup, small monthly changes | **€99 one-time + €29/month** |
-| **Promo for the first 3 businesses** (in exchange for a testimonial) | **Pilot €0, then €29/month · AI €149 + €49/month** |
+| **Standard** — ready, prepared answers, Telegram + email leads, 8 languages, name+phone lead capture, setup, small monthly changes | **€99 one-time + €29/month** |
+| **Pilot** — first month free, then monthly; no contract, cancel anytime | **€0 first month, then €29/month** |
+| **AI** — free AI conversation, Telegram + email leads, 8 languages, conversation summary/report | **€149 one-time + €49/month** |
+
+Standard means ready, prepared answers; AI means a free AI conversation. Both deliver leads to Telegram + email in 8 languages. Booking is honest name+phone lead capture — the bot sends the lead and the business confirms the appointment. No contract, cancel anytime. Contact: voltaichatbot@gmail.com — Volt AI Chatbot, Burgas, Bulgaria.
 
 ## How it works
 
