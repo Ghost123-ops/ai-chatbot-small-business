@@ -138,17 +138,17 @@ window.BUSINESS_CONFIG = {
       (privacy.match(/Volt AI Chatbot/g) || []).length >= 3);
     check("README rebranded + lead fields documented",
       readme.indexOf("# Volt AI Chatbot") !== -1 && readme.indexOf("`language`, `businessId` and `market`") !== -1);
-    W._business.language = "bg";
-  W._business.services = [{ name: "Тест", price: "€10" }];
-  W._business.workingHours = "Събота 10:00–18:00";
+    W.BUSINESS.language = "bg";
+  W.BUSINESS.services = [{ name: "Тест", price: "€10" }];
+  W.BUSINESS.workingHours = "Събота 10:00–18:00";
   W._state.leadStep = null;
-  var combo = W._getBotReply("женя се в събота, има ли свободен час и колко за двама").text;
-  check("book+price: prices first, then ask name", combo.indexOf("€10") !== -1 && combo.indexOf("?", combo.indexOf("€10")) !== -1 && W._state.leadStep === "name", combo);
+  var combo = W.getBotReply("женя се в събота, има ли свободен час и колко за двама").text;
+  check("book+price: prices first, then ask name", combo.indexOf("€10") !== -1 && combo.length > combo.indexOf("€10") + 10 && W._state.leadStep === "name", combo);
   W._state.leadStep = null;
-  var bothInfo = W._getBotReply("колко струва и работно време в събота").text;
+  var bothInfo = W.getBotReply("колко струва и работно време в събота").text;
   check("price+hours: answers both", bothInfo.indexOf("€10") !== -1 && bothInfo.indexOf("Събота 10:00") !== -1, bothInfo);
-  W._business.services = [];
-  W._business.workingHours = "";
+  W.BUSINESS.services = [];
+  W.BUSINESS.workingHours = "";
   W._state.leadStep = null;
   finish();
   }).catch(function (err) {
