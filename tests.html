@@ -42,7 +42,7 @@ window.BUSINESS_CONFIG = {
   LANGS.forEach(function (lang) {
     var s = (W && W.I18N && W.I18N[lang]) || {};
     check(lang + " greeting is Volt AI Chatbot", /Volt AI Chatbot/.test(s.greeting || ""), s.greeting);
-    check(lang + " aiError mentions Gemini", /Gemini/.test(s.aiError || ""), s.aiError);
+    check(lang + " aiError mentions Gemini", /Gemini/.test(s.aiError || ""), s.aiError); check(lang + " asks optional email", !!s.askEmail && !!s.badEmail && !!s.bookedEmail && /имейл|e-?mail|correo|e-posta|почт|이메일/i.test(s.askEmail || ""), s.askEmail);
   });
   check("language from config", W.language === "ko", W.language);
   check("market() from config", W.market() === "kr", W.market());
@@ -66,9 +66,9 @@ window.BUSINESS_CONFIG = {
 
   // 1) Lead webhook payload
   stubFetch(function () { return okJson({}); });
-  Promise.resolve(W.saveLead({ name: "Test User", phone: "+359881234567" })).then(function () {
+  Promise.resolve(W.saveLead({ name: "Test User", phone: "+359881234567", email: "test@example.com" })).then(function () {
     check("lead webhook called", calls.length === 1 && /example\.test\/webhook/.test(calls[0].url));
-    leadFields("lead webhook", calls[0] && calls[0].body);
+    leadFields("lead webhook", calls[0] && calls[0].body); check("lead webhook email", !!(calls[0] && calls[0].body && calls[0].body.email === "test@example.com"), calls[0] && calls[0].body && calls[0].body.email);
     // 2) /api/lead payload
     calls = [];
     W.BUSINESS.leadEndpoint = "";
@@ -76,8 +76,8 @@ window.BUSINESS_CONFIG = {
     return Promise.resolve(W.saveLead({ name: "Test User", phone: "+359881234567" }));
   }).then(function () {
     check("/api/lead called", calls.length === 1 && /\/api\/lead$/.test(calls[0].url));
-    leadFields("/api/lead", calls[0] && calls[0].body);
-    return new Promise(function (r) { setTimeout(r, 400); }); }).then(function () { var launcher = document.querySelector("button"); if (launcher) launcher.click(); // open chat so messages exist // 3) Gemini HTTP error -> aiError message (ko), no silent demo fallback
+    leadFields("/api/lead", calls[0] && calls[0].body); check("/api/lead email empty when skipped", !!(calls[0] && calls[0].body && calls[0].body.email === ""), calls[0] && calls[0].body && calls[0].body.email);
+    return Promise.resolve(W.saveLead({ name: "Test User", phone: "+359881234567", email: "not-valid" })).then(function () { check("saveLead rejects invalid email", false); }, function (e) { check("saveLead rejects invalid email", e.message === "validation"); }).then(function () { return new Promise(function (r) { setTimeout(r, 400); }); }); }).then(function () { var launcher = document.querySelector("button"); if (launcher) launcher.click(); // open chat so messages exist // 3) Gemini HTTP error -> aiError message (ko), no silent demo fallback
     calls = [];
     stubFetch(function () {
       return Promise.resolve({ ok: false, status: 500, json: function () { return Promise.resolve({}); } });
@@ -121,7 +121,7 @@ window.BUSINESS_CONFIG = {
     check("short address question is answered locally (no AI call)", calls.length === 0, String(calls.length));
     window.fetch = realFetch;
     W.BUSINESS.services = keepSvc; W.BUSINESS.address = keepAddr; W.BUSINESS.apiBase = keepApi;
-    // 5) Rebrand + SEO meta sync strings in the other files
+    /* 4b) Booking lead flow: име -> телефон -> опционален имейл (skip / валидация). */ W._state.leadStep = null; W._state.lead = {}; var rBook = W.getBotReply("예약하기"); check("booking flow asks name first", W._state.leadStep === "name", rBook.text); var rName = W.getBotReply("Тест Тестов"); check("booking flow asks phone after name", W._state.leadStep === "phone", rName.text); var rPhone = W.getBotReply("+359 88 123 4567"); check("booking flow asks optional email after phone", W._state.leadStep === "email" && !rPhone.lead && /이메일/.test(rPhone.text), rPhone.text); var rBad = W.getBotReply("not-an-email@"); check("invalid email is re-asked, lead not sent yet", W._state.leadStep === "email" && !rBad.lead && rBad.text === W.I18N.ko.badEmail, rBad.text); var rEmail = W.getBotReply("test@example.com"); check("valid email completes lead with email", !!rEmail.lead && rEmail.lead.name === "Тест Тестов" && rEmail.lead.phone === "+359 88 123 4567" && rEmail.lead.email === "test@example.com" && rEmail.text.indexOf("test@example.com") !== -1, JSON.stringify(rEmail.lead)); W._state.leadStep = "email"; W._state.lead = { name: "Тест Тестов", phone: "+359 88 123 4567" }; W._state.emailTries = 0; var rSkip = W.getBotReply("пропусни"); check("пропусни skips optional email", !!rSkip.lead && rSkip.lead.email === "" && W._state.leadStep === null, JSON.stringify(rSkip.lead)); W._state.leadStep = "email"; W._state.lead = { name: "Test Testov", phone: "+359 88 123 4567" }; var rSkipEn = W.getBotReply("skip"); check("skip skips optional email", !!rSkipEn.lead && rSkipEn.lead.email === ""); check("validEmail accepts/rejects", W.validEmail("a.b+tag@example.co.uk") && !W.validEmail("a@b") && !W.validEmail("a b@example.com") && !W.validEmail("@example.com")); check("isSkipEmail knows 8 languages", ["пропусни", "skip", "überspringen", "omitir", "passer", "geç", "пропустить", "건너뛰기"].every(function (w) { return W.isSkipEmail(w); })); // 5) Rebrand + SEO meta sync strings in the other files
     return Promise.all(["index.html", "privacy.html", "README.md"].map(function (f) {
       return realFetch(f).then(function (r) { return r.text(); });
     }));
