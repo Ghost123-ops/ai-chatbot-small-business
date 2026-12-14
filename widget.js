@@ -418,7 +418,20 @@
       }
     }
 
-    if (hasWord(text, BOOK_WORDS)) {
+    var wantsBook = hasWord(text, BOOK_WORDS);
+    var wantsPrice = BUSINESS.services.length && (hasWord(text, PRICE_WORDS) || hasWord(text, ["колко за", "колко излиза", "колко ще струва", "колко ще е"]));
+    var wantsHours = BUSINESS.workingHours && hasWord(text, HOURS_WORDS);
+    if ((wantsBook && (wantsPrice || wantsHours)) || (wantsPrice && wantsHours)) {
+      var info = [];
+      if (wantsPrice) info.push(servicesText());
+      if (wantsHours) info.push(t("hours") + "\n" + BUSINESS.workingHours);
+      if (wantsBook) {
+        state.leadStep = "name";
+        info.push(t("askName"));
+      }
+      return { text: info.join("\n\n") };
+    }
+    if (wantsBook) {
       state.leadStep = "name";
       return { text: t("askName") };
     }
