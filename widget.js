@@ -12,7 +12,7 @@
  * Език: автоматично по страницата/браузъра (bg, en, de, es, fr, tr, ru, ko);
  * форсиране: window.BUSINESS_CONFIG = { language: "en" };
  *
- * Заявки (име+телефон): задайте window.BUSINESS_CONFIG.leadEndpoint
+ * Заявки (име+телефон+опционален имейл за автоматично потвърждение): задайте window.BUSINESS_CONFIG.leadEndpoint
  * с адрес на ВАШ сървър и заявката се праща с fetch POST (JSON).
  * Без leadEndpoint заявката се пази само в localStorage (демо).
  * Никога не слагайте тайни ключове в браузъра.
@@ -101,11 +101,11 @@
       human: "Разбира се — човек от екипа ще се свърже с вас.[[ Можете и да звъннете на {phone}.]] Как се казвате?",
       thanks: "Моля! Ако имате друг въпрос, питайте спокойно.",
       aiError: "Съжалявам, AI услугата (Gemini) се забави или върна грешка. Опитайте отново след малко или се свържете директно с бизнеса.", fallback: "Извинете, не съм сигурен, че разбрах. Мога да помогна с цени, работно време, адрес и запазване на час. Ако искате човек от екипа да ви се обади, напишете „запази час“[[ или звъннете на {phone}]].",
-      leadFailed: "Изпращането не успя. Моля, напишете телефона си отново[[ или се обадете на {phone}]].",
+      leadFailed: "Изпращането не успя. Моля, напишете имейла си отново или „пропусни“, за да опитам пак[[ или се обадете на {phone}]].",
       consent: "Като въведете номера си, се съгласявате {business} да се свърже с вас във връзка със заявката.",
       badPhone: "Не мога да разпозная този телефон. Моля, въведете номер с поне 7 цифри, напр. +359 88 123 4567, или напишете „отказ“.",
       cancelled: "Добре, отказах заявката. Ако се нуждаете от нещо друго, питайте.",
-      leadMessage: "Заявка за час от чата на сайта" },
+      leadMessage: "Заявка за час от чата на сайта",       askEmail: "Благодаря! Ако искате автоматично потвърждение по имейл, напишете имейла си. Ако не — напишете „пропусни“.",       badEmail: "Този имейл не изглежда валиден. Моля, напишете валиден имейл, напр. ime@example.com, или „пропусни“.",       bookedEmail: "Готово, {name}! Записах заявката ви и ще изпратим потвърждение на {email}. Ще ви се обадим и на посочения телефон, за да потвърдим часа.[[ Ако е спешно, звъннете ни на {phone}.]]" },
     en: { greeting: "Hello! I am Volt AI Chatbot, the virtual assistant of {name}. I can help with prices, opening hours and booking an appointment. What would you like to know?",
       quick: ["Prices", "Opening hours", "Book appointment", "Address"], placeholder: "Type a message…", send: "Send",
       subtitle: "We usually reply right away", launcher: "💬 Chat", openChat: "Open chat", closeChat: "Close chat",
@@ -118,11 +118,11 @@
       human: "Of course — a person from our team will get in touch.[[ You can also call us at {phone}.]] What is your name?",
       thanks: "You are welcome! Feel free to ask anything else.",
       aiError: "Sorry, the AI service (Gemini) timed out or returned an error. Please try again in a moment or contact the business directly.", fallback: "Sorry, I am not sure I understood. I can help with prices, opening hours, address and booking. If you would like a person to call you, type \"book appointment\"[[ or call {phone}]].",
-      leadFailed: "Sending failed. Please type your phone number again[[ or call {phone}]].",
+      leadFailed: "Sending failed. Please type your email again or \"skip\" so I can try again[[ or call {phone}]].",
       consent: "By entering your number you agree that {business} may contact you about this request.",
       badPhone: "I could not recognise that phone number. Please enter a number with at least 7 digits, or type \"cancel\".",
       cancelled: "Okay, I cancelled the request. Feel free to ask anything else.",
-      leadMessage: "Appointment request from the website chat" },
+      leadMessage: "Appointment request from the website chat", askEmail: "Thank you! If you would like an automatic confirmation by email, please type your email address. If not, type \"skip\".", badEmail: "That email does not look valid. Please type a valid email, e.g. name@example.com, or \"skip\".", bookedEmail: "Done, {name}! I saved your request and we will send a confirmation to {email}. We will also call you to confirm the appointment.[[ If it is urgent, call us at {phone}.]]" },
     de: { greeting: "Hallo! Ich bin Volt AI Chatbot, der virtuelle Assistent von {name}. Ich helfe mit Preisen, Öffnungszeiten und Terminbuchung. Was möchten Sie wissen?",
       quick: ["Preise", "Öffnungszeiten", "Termin buchen", "Adresse"], placeholder: "Nachricht schreiben…", send: "Senden",
       subtitle: "Wir antworten meist sofort", launcher: "💬 Chat", openChat: "Chat öffnen", closeChat: "Chat schließen",
@@ -135,11 +135,11 @@
       human: "Natürlich — jemand aus unserem Team meldet sich bei Ihnen.[[ Sie können auch unter {phone} anrufen.]] Wie heißen Sie?",
       thanks: "Gern geschehen! Fragen Sie ruhig weiter.",
       aiError: "Entschuldigung, der KI-Dienst (Gemini) hat zu lange gebraucht oder einen Fehler gemeldet. Bitte versuchen Sie es gleich noch einmal oder kontaktieren Sie das Unternehmen direkt.", fallback: "Entschuldigung, das habe ich nicht ganz verstanden. Ich helfe mit Preisen, Öffnungszeiten, Adresse und Terminbuchung. Schreiben Sie \"Termin buchen\"[[ oder rufen Sie {phone} an]].",
-      leadFailed: "Das Senden hat nicht geklappt. Bitte geben Sie Ihre Telefonnummer erneut ein[[ oder rufen Sie {phone} an]].",
+      leadFailed: "Das Senden hat nicht geklappt. Bitte geben Sie Ihre E-Mail erneut ein oder schreiben Sie „überspringen“, damit ich es erneut versuche[[ oder rufen Sie {phone} an]].",
       consent: "Mit der Eingabe Ihrer Nummer stimmen Sie zu, dass {business} Sie wegen dieser Anfrage kontaktiert.",
       badPhone: "Diese Telefonnummer konnte ich nicht erkennen. Bitte geben Sie eine Nummer mit mindestens 7 Ziffern ein oder schreiben Sie \"abbrechen\".",
       cancelled: "In Ordnung, die Anfrage ist abgebrochen. Fragen Sie gern weiter.",
-      leadMessage: "Terminanfrage aus dem Website-Chat" },
+      leadMessage: "Terminanfrage aus dem Website-Chat", askEmail: "Danke! Wenn Sie eine automatische Bestätigung per E-Mail möchten, schreiben Sie bitte Ihre E-Mail-Adresse. Wenn nicht, schreiben Sie „überspringen“.", badEmail: "Diese E-Mail sieht nicht gültig aus. Bitte schreiben Sie eine gültige E-Mail, z. B. name@example.com, oder „überspringen“.", bookedEmail: "Erledigt, {name}! Ihre Anfrage ist gespeichert und wir senden eine Bestätigung an {email}. Wir rufen Sie auch zur Bestätigung an.[[ In dringenden Fällen: {phone}.]]" },
     es: { greeting: "¡Hola! Soy Volt AI Chatbot, el asistente virtual de {name}. Puedo ayudar con precios, horario y reservas. ¿Qué quiere saber?",
       quick: ["Precios", "Horario", "Reservar cita", "Dirección"], placeholder: "Escriba un mensaje…", send: "Enviar",
       subtitle: "Solemos responder enseguida", launcher: "💬 Chat", openChat: "Abrir chat", closeChat: "Cerrar chat",
@@ -152,11 +152,11 @@
       human: "Claro — una persona de nuestro equipo se pondrá en contacto.[[ También puede llamar al {phone}.]] ¿Cómo se llama?",
       thanks: "¡De nada! Pregunte lo que necesite.",
       aiError: "Perdón, el servicio de IA (Gemini) tardó demasiado o devolvió un error. Inténtelo de nuevo en un momento o contacte directamente con el negocio.", fallback: "Perdón, no estoy seguro de haber entendido. Puedo ayudar con precios, horario, dirección y reservas. Escriba \"reservar cita\"[[ o llame al {phone}]].",
-      leadFailed: "No se pudo enviar. Escriba su teléfono de nuevo[[ o llame al {phone}]].",
+      leadFailed: "No se pudo enviar. Escriba su email de nuevo u «omitir» para intentarlo otra vez[[ o llame al {phone}]].",
       consent: "Al escribir su número acepta que {business} le contacte en relación con esta solicitud.",
       badPhone: "No he reconocido ese teléfono. Escriba un número con al menos 7 dígitos o escriba \"cancelar\".",
       cancelled: "De acuerdo, he cancelado la solicitud. Pregunte lo que necesite.",
-      leadMessage: "Solicitud de cita desde el chat del sitio" },
+      leadMessage: "Solicitud de cita desde el chat del sitio", askEmail: "¡Gracias! Si quiere una confirmación automática por correo, escriba su email. Si no, escriba «omitir».", badEmail: "Ese email no parece válido. Escriba un email válido, p. ej. nombre@example.com, u «omitir».", bookedEmail: "¡Listo, {name}! Guardé su solicitud y le enviaremos una confirmación a {email}. También le llamaremos para confirmar.[[ Si es urgente, llame al {phone}.]]" },
     fr: { greeting: "Bonjour ! Je suis Volt AI Chatbot, l'assistant virtuel de {name}. Je peux aider avec les prix, les horaires et les rendez-vous. Que souhaitez-vous savoir ?",
       quick: ["Prix", "Horaires", "Prendre rendez-vous", "Adresse"], placeholder: "Écrivez un message…", send: "Envoyer",
       subtitle: "Nous répondons en général tout de suite", launcher: "💬 Chat", openChat: "Ouvrir le chat", closeChat: "Fermer le chat",
@@ -169,11 +169,11 @@
       human: "Bien sûr — une personne de notre équipe vous contactera.[[ Vous pouvez aussi appeler le {phone}.]] Comment vous appelez-vous ?",
       thanks: "Avec plaisir ! N'hésitez pas à poser d'autres questions.",
       aiError: "Pardon, le service d'IA (Gemini) a expiré ou renvoyé une erreur. Réessayez dans un instant ou contactez directement l'entreprise.", fallback: "Pardon, je ne suis pas sûr d'avoir compris. Je peux aider avec les prix, les horaires, l'adresse et les rendez-vous. Écrivez \"prendre rendez-vous\"[[ ou appelez le {phone}]].",
-      leadFailed: "L'envoi a échoué. Saisissez à nouveau votre numéro[[ ou appelez le {phone}]].",
+      leadFailed: "L'envoi a échoué. Saisissez à nouveau votre e-mail ou « passer » pour réessayer[[ ou appelez le {phone}]].",
       consent: "En saisissant votre numéro, vous acceptez que {business} vous contacte au sujet de cette demande.",
       badPhone: "Je n'ai pas reconnu ce numéro. Saisissez un numéro d'au moins 7 chiffres ou écrivez \"annuler\".",
       cancelled: "D'accord, j'ai annulé la demande. N'hésitez pas à poser d'autres questions.",
-      leadMessage: "Demande de rendez-vous depuis le chat du site" },
+      leadMessage: "Demande de rendez-vous depuis le chat du site", askEmail: "Merci ! Si vous souhaitez une confirmation automatique par e-mail, écrivez votre adresse e-mail. Sinon, écrivez « passer ».", badEmail: "Cet e-mail ne semble pas valide. Écrivez un e-mail valide, par ex. nom@example.com, ou « passer ».", bookedEmail: "C'est fait, {name} ! Votre demande est enregistrée et nous enverrons une confirmation à {email}. Nous vous appellerons aussi pour confirmer.[[ En cas d'urgence : {phone}.]]" },
     tr: { greeting: "Merhaba! Ben Volt AI Chatbot, {name} sanal asistanıyım. Fiyatlar, çalışma saatleri ve randevu konusunda yardımcı olabilirim. Ne öğrenmek istersiniz?",
       quick: ["Fiyatlar", "Çalışma saatleri", "Randevu al", "Adres"], placeholder: "Mesaj yazın…", send: "Gönder",
       subtitle: "Genellikle hemen cevap veririz", launcher: "💬 Sohbet", openChat: "Sohbeti aç", closeChat: "Sohbeti kapat",
@@ -186,11 +186,11 @@
       human: "Elbette — ekibimizden biri sizinle iletişime geçecek.[[ Bizi {phone} numarasından da arayabilirsiniz.]] Adınız nedir?",
       thanks: "Rica ederim! Başka sorunuz varsa çekinmeyin.",
       aiError: "Üzgünüm, yapay zekâ hizmeti (Gemini) zaman aşımına uğradı veya hata döndürdü. Lütfen birazdan tekrar deneyin ya da işletmeyle doğrudan iletişime geçin.", fallback: "Üzgünüm, tam anlayamadım. Fiyatlar, çalışma saatleri, adres ve randevu konusunda yardımcı olabilirim. \"Randevu al\" yazın[[ veya {phone} numarasını arayın]].",
-      leadFailed: "Gönderilemedi. Lütfen telefon numaranızı tekrar yazın[[ veya {phone} numarasını arayın]].",
+      leadFailed: "Gönderilemedi. Tekrar denemem için lütfen e-postanızı tekrar yazın ya da \"geç\" yazın[[ veya {phone} numarasını arayın]].",
       consent: "Numaranızı yazarak {business} işletmesinin bu talep için sizinle iletişime geçmesini kabul etmiş olursunuz.",
       badPhone: "Bu telefon numarasını anlayamadım. Lütfen en az 7 haneli bir numara yazın ya da \"iptal\" yazın.",
       cancelled: "Tamam, talebi iptal ettim. Başka bir şey sorabilirsiniz.",
-      leadMessage: "Web sitesi sohbetinden randevu talebi" },
+      leadMessage: "Web sitesi sohbetinden randevu talebi", askEmail: "Teşekkürler! E-posta ile otomatik onay almak isterseniz e-posta adresinizi yazın. İstemiyorsanız \"geç\" yazın.", badEmail: "Bu e-posta geçerli görünmüyor. Lütfen geçerli bir e-posta yazın, örn. ad@example.com, ya da \"geç\" yazın.", bookedEmail: "Tamamdır, {name}! Talebinizi kaydettim ve {email} adresine onay göndereceğiz. Onay için sizi ayrıca arayacağız.[[ Acilse bizi arayın: {phone}.]]" },
     ru: { greeting: "Здравствуйте! Я Volt AI Chatbot, виртуальный помощник {name}. Могу помочь с ценами, часами работы и записью. Что вы хотите узнать?",
       quick: ["Цены", "Часы работы", "Записаться", "Адрес"], placeholder: "Напишите сообщение…", send: "Отправить",
       subtitle: "Обычно отвечаем сразу", launcher: "💬 Чат", openChat: "Открыть чат", closeChat: "Закрыть чат",
@@ -203,11 +203,11 @@
       human: "Конечно — человек из нашей команды свяжется с вами.[[ Можно также позвонить: {phone}.]] Как вас зовут?",
       thanks: "Пожалуйста! Спрашивайте, если есть ещё вопросы.",
       aiError: "Извините, ИИ-сервис (Gemini) не ответил вовремя или вернул ошибку. Попробуйте ещё раз чуть позже или свяжитесь с бизнесом напрямую.", fallback: "Извините, я не уверен, что понял. Могу помочь с ценами, часами работы, адресом и записью. Напишите «записаться»[[ или позвоните: {phone}]].",
-      leadFailed: "Не удалось отправить. Введите номер ещё раз[[ или позвоните: {phone}]].",
+      leadFailed: "Не удалось отправить. Введите ваш email ещё раз или «пропустить», чтобы я попробовал снова[[ или позвоните: {phone}]].",
       consent: "Вводя номер, вы соглашаетесь, что {business} свяжется с вами по этой заявке.",
       badPhone: "Не удалось распознать номер. Введите номер минимум из 7 цифр или напишите «отмена».",
       cancelled: "Хорошо, заявка отменена. Спрашивайте, если нужно что-то ещё.",
-      leadMessage: "Заявка на запись из чата сайта" }, ko:{greeting:"안녕하세요! Volt AI Chatbot, {name}의 가상 도우미입니다. 가격, 영업시간, 예약에 대해 도와드릴 수 있습니다. 무엇을 알고 싶으신가요?", quick:["가격","영업시간","예약하기","주소"], placeholder:"메시지를 입력하세요…", send:"보내기", subtitle:"보통 바로 답변드립니다", launcher:"💬 채팅", openChat:"채팅 열기", closeChat:"채팅 닫기", chatWith:"{name} 채팅", messages:"채팅 메시지", askName:"네, 기꺼이 도와드리겠습니다! 예약을 위해 먼저 성함을 알려 주세요.", askPhone:"감사합니다, {name}님! 확인을 위해 어떤 전화번호로 연락드리면 될까요? (+82 10-1234-5678 형식도 가능합니다)", booked:"완료했습니다, {name}님! 요청을 저장했습니다. 확인을 위해 전화드리겠습니다.[[ 급하시면 {phone}(으)로 전화해 주세요.]]", services:"서비스와 가격은 다음과 같습니다:", hours:"영업시간:", address:"주소는 다음과 같습니다: {address}", phone:"{phone}(으)로 전화하실 수 있습니다.", human:"네, 물론입니다. 담당자가 연락드리겠습니다.[[ {phone}(으)로 전화하셔도 됩니다.]] 성함을 알려 주시겠어요?", thanks:"천만에요! 다른 궁금한 점이 있으시면 편하게 물어보세요.",aiError:"죄송합니다. AI 서비스(Gemini) 응답이 지연되거나 오류가 발생했습니다. 잠시 후 다시 시도하거나 사업장에 직접 문의해 주세요.", fallback:"죄송합니다. 잘 이해하지 못했습니다. 가격, 영업시간, 주소, 예약에 대해 도와드릴 수 있습니다. 담당자의 전화를 원하시면 \"예약하기\"라고 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", leadFailed:"전송에 실패했습니다. 전화번호를 다시 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", consent:"전화번호를 입력하시면 {business}에서 이 요청과 관련해 연락드리는 데 동의하시는 것입니다.", badPhone:"전화번호를 확인할 수 없습니다. +82 10-1234-5678처럼 최소 7자리 숫자로 입력하시거나 \"취소\"라고 입력해 주세요.", cancelled:"알겠습니다. 요청을 취소했습니다. 다른 궁금한 점이 있으시면 물어보세요.", leadMessage:"웹사이트 채팅을 통한 예약 요청"}
+      leadMessage: "Заявка на запись из чата сайта", askEmail: "Спасибо! Если хотите автоматическое подтверждение по почте, напишите ваш email. Если нет — напишите «пропустить».", badEmail: "Этот email выглядит недействительным. Напишите действительный email, напр. name@example.com, или «пропустить».", bookedEmail: "Готово, {name}! Я сохранил вашу заявку и мы отправим подтверждение на {email}. Мы также позвоним для подтверждения.[[ Если срочно, звоните: {phone}.]]" }, ko:{greeting:"안녕하세요! Volt AI Chatbot, {name}의 가상 도우미입니다. 가격, 영업시간, 예약에 대해 도와드릴 수 있습니다. 무엇을 알고 싶으신가요?", quick:["가격","영업시간","예약하기","주소"], placeholder:"메시지를 입력하세요…", send:"보내기", subtitle:"보통 바로 답변드립니다", launcher:"💬 채팅", openChat:"채팅 열기", closeChat:"채팅 닫기", chatWith:"{name} 채팅", messages:"채팅 메시지", askName:"네, 기꺼이 도와드리겠습니다! 예약을 위해 먼저 성함을 알려 주세요.", askPhone:"감사합니다, {name}님! 확인을 위해 어떤 전화번호로 연락드리면 될까요? (+82 10-1234-5678 형식도 가능합니다)", booked:"완료했습니다, {name}님! 요청을 저장했습니다. 확인을 위해 전화드리겠습니다.[[ 급하시면 {phone}(으)로 전화해 주세요.]]", services:"서비스와 가격은 다음과 같습니다:", hours:"영업시간:", address:"주소는 다음과 같습니다: {address}", phone:"{phone}(으)로 전화하실 수 있습니다.", human:"네, 물론입니다. 담당자가 연락드리겠습니다.[[ {phone}(으)로 전화하셔도 됩니다.]] 성함을 알려 주시겠어요?", thanks:"천만에요! 다른 궁금한 점이 있으시면 편하게 물어보세요.",aiError:"죄송합니다. AI 서비스(Gemini) 응답이 지연되거나 오류가 발생했습니다. 잠시 후 다시 시도하거나 사업장에 직접 문의해 주세요.", fallback:"죄송합니다. 잘 이해하지 못했습니다. 가격, 영업시간, 주소, 예약에 대해 도와드릴 수 있습니다. 담당자의 전화를 원하시면 \"예약하기\"라고 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", leadFailed:"전송에 실패했습니다. 다시 시도할 수 있도록 이메일을 다시 입력하시거나 \"건너뛰기\"라고 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", consent:"전화번호를 입력하시면 {business}에서 이 요청과 관련해 연락드리는 데 동의하시는 것입니다.", badPhone:"전화번호를 확인할 수 없습니다. +82 10-1234-5678처럼 최소 7자리 숫자로 입력하시거나 \"취소\"라고 입력해 주세요.", cancelled:"알겠습니다. 요청을 취소했습니다. 다른 궁금한 점이 있으시면 물어보세요.", leadMessage:"웹사이트 채팅을 통한 예약 요청", askEmail:"감사합니다! 이메일로 자동 확인을 받으시려면 이메일 주소를 입력해 주세요. 원하지 않으시면 \"건너뛰기\"라고 입력해 주세요.", badEmail:"이메일 주소가 올바르지 않은 것 같습니다. name@example.com처럼 올바른 이메일을 입력하시거나 \"건너뛰기\"라고 입력해 주세요.", bookedEmail:"완료했습니다, {name}님! 요청을 저장했고 {email}(으)로 확인 메일을 보내드리겠습니다. 확인을 위해 전화도 드리겠습니다.[[ 급하시면 {phone}(으)로 전화해 주세요.]]"}
   };
 
   /* Език: config > браузър (напр. ko-KR -> ko) > страница > en. */ function detectLanguage() {
@@ -245,9 +245,9 @@
   var state = {
     open: false,
     greeted: false,
-    leadStep: null, // null | "name" | "phone"
+    leadStep: null, // null | "name" | "phone" | "email"
     lead: {},
-    phoneTries: 0,
+    phoneTries: 0, emailTries: 0,
     history: [] // за AI сървъра: [{role:"user"|"assistant", content:"..."}]
   };
 
@@ -336,7 +336,7 @@
   var SERVICE_WORDS = ["서비스", "헤어컷", "커트", "면도", "수염", "услуг", "предлагате", "правите", "подстригване", "брада", "бръснене", "service", "services", "haircut", "beard", "leistung", "leistungen", "servicio", "servicios", "prestation", "hizmet", "услуги", "стрижка"];
   var ADDRESS_WORDS = ["주소", "어디", "адрес", "къде", "намирате", "локация", "address", "where", "location", "adresse", "wo ", "dirección", "direccion", "donde", "dónde", "où", "adres", "nerede", "где"];
   var PHONE_WORDS = ["전화", "전화번호", "연락처", "телефон", "обаждане", "звънна", "контакт", "phone", "call", "contact", "telefon", "anrufen", "teléfono", "telefono", "llamar", "téléphone", "appeler", "ara", "позвонить"];
-  var PHONE_MAX_TRIES = 3;
+  var PHONE_MAX_TRIES = 3; var EMAIL_MAX_TRIES = 3; /* Опционален имейл: пропусни/skip/... на 8 езика = без имейл, заявката продължава. */ var SKIP_EMAIL_WORDS = ["пропусни", "пропускам", "пропуснете", "без имейл", "без email", "нямам имейл", "нямам", "не", "не благодаря", "не искам", "по-късно", "skip", "no", "none", "no email", "no thanks", "not now", "later", "pass", "no thank you", "überspringen", "überspring", "ueberspringen", "nein", "keine", "keine e-mail", "keine email", "ohne e-mail", "später", "omitir", "saltar", "sin correo", "sin email", "no gracias", "ahora no", "no quiero", "passer", "ignorer", "non", "sans e-mail", "sans email", "non merci", "pas maintenant", "geç", "atla", "hayır", "hayir", "e-postam yok", "eposta yok", "yok", "istemiyorum", "sonra", "пропустить", "пропусти", "нет", "без почты", "без email", "нет почты", "не надо", "позже", "건너뛰기", "건너뛰", "건너뛸게요", "없음", "없어요", "아니요", "이메일 없음", "나중에", "패스", "-"]; function isSkipEmail(raw) { var n = normalize(raw); if (SKIP_EMAIL_WORDS.indexOf(n) !== -1) return true; var tokens = n.split(" "); return ["пропусни", "skip", "überspringen", "omitir", "saltar", "passer", "ignorer", "geç", "atla", "пропустить", "건너뛰기", "건너뛰"].some(function (w) { return tokens.indexOf(w) !== -1; }); } function validEmail(raw) { var email = String(raw || "").trim(); if (email.length < 6 || email.length > 254) return false; var parts = email.split("@"); if (parts.length !== 2 || !parts[0] || parts[0].length > 64 || parts[0].charAt(0) === "." || parts[0].slice(-1) === "." || email.indexOf("..") !== -1) return false; return /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(email.replace(/ /g, "")) && email.indexOf(" ") === -1; } function extractEmail(raw) { var m = String(raw || "").match(/[^\s<>()[\]{}„“"']+@[^\s<>()[\]{}„“"']+/); return m ? m[0].replace(/[.,;:!?]+$/, "") : ""; }
 
   // Факти от конфигурацията на бизнеса (работно време, цени/услуги,
   // адрес, телефон, FAQ) се отговарят локално, без AI/сървърна заявка —
@@ -363,7 +363,7 @@
     return T.quick.some(function (label) { return normalize(label) === n; });
   }
 
-  function leaveLeadFlow() { state.leadStep = null; state.lead = {}; state.phoneTries = 0; }
+  function leaveLeadFlow() { state.leadStep = null; state.lead = {}; state.phoneTries = 0; state.emailTries = 0; }
 
   // Дали съобщението по време на заявка е вход за стъпката (име/телефон),
   // или клиентът е питал нещо друго / иска да откаже.
@@ -385,8 +385,8 @@
   function getBotReply(rawText) {
     var text = normalize(rawText);
 
-    // Lead capture flow: чакаме име, после телефон.
-    if (state.leadStep) {
+    // Lead capture flow: чакаме име, после телефон, после опционален имейл.
+    if (state.leadStep) { if (state.leadStep === "email" && isSkipEmail(rawText)) { var skipLead = { name: state.lead.name, phone: state.lead.phone, email: "" }; leaveLeadFlow(); return { text: t("booked", { name: skipLead.name }), lead: skipLead }; } if (state.leadStep === "email" && extractEmail(rawText)) { var foundEmail = extractEmail(rawText); if (validEmail(foundEmail)) { var emailLead = { name: state.lead.name, phone: state.lead.phone, email: foundEmail }; leaveLeadFlow(); return { text: t("bookedEmail", { name: emailLead.name, email: emailLead.email }), lead: emailLead }; } state.emailTries = (state.emailTries || 0) + 1; if (state.emailTries >= EMAIL_MAX_TRIES) { var noEmailLead = { name: state.lead.name, phone: state.lead.phone, email: "" }; leaveLeadFlow(); return { text: t("booked", { name: noEmailLead.name }), lead: noEmailLead }; } return { text: t("badEmail") }; }
       if (isOffFlow(rawText, text)) {
         var cancelled = hasWord(text, CANCEL_WORDS);
         leaveLeadFlow();
@@ -405,7 +405,7 @@
           }
           return { text: t("badPhone") };
         }
-        var leadCopy = { name: state.lead.name, phone: rawText.trim() };
+        state.lead.phone = rawText.trim(); state.leadStep = "email"; state.emailTries = 0; return { text: t("askEmail") }; } else if (state.leadStep === "email") { state.emailTries = (state.emailTries || 0) + 1; if (state.emailTries < EMAIL_MAX_TRIES) return { text: t("badEmail") }; var leadCopy = { name: state.lead.name, phone: state.lead.phone, email: "" };
         leaveLeadFlow();
         return { text: t("booked", { name: leadCopy.name }), lead: leadCopy };
       }
@@ -455,12 +455,12 @@
   var leadSubmitting = false;
   function saveLead(lead) {
     if (leadSubmitting) return Promise.reject(new Error("duplicate"));
-    var name=(lead.name||"").trim(), phone=(lead.phone||"").trim();
-    if (name.length<2 || phone.replace(/[^0-9+]/g,"").length<7) return Promise.reject(new Error("validation"));
+    var name=(lead.name||"").trim(), phone=(lead.phone||"").trim(), email=(lead.email||"").trim();
+    if (name.length<2 || phone.replace(/[^0-9+]/g,"").length<7 || (email && !validEmail(email))) return Promise.reject(new Error("validation"));
     leadSubmitting=true;
     var url = BUSINESS.leadEndpoint || (BUSINESS.apiBase ? BUSINESS.apiBase.replace(/\/$/,"")+"/api/lead" : "");
     if (!url || !window.fetch) { leadSubmitting=false; return Promise.reject(new Error("no endpoint")); }
-    var payload = BUSINESS.leadEndpoint ? {name:name,phone:phone,business:BUSINESS.name,source:"website-chat-widget",language:LANG,businessId:BUSINESS.businessId||"",market:market(),createdAt:new Date().toISOString()} : {name:name,phone:phone,businessId:BUSINESS.businessId||undefined,message:t("leadMessage"),language:LANG,market:market(),business:BUSINESS.name,businessContext:businessContext()};
+    var payload = BUSINESS.leadEndpoint ? {name:name,phone:phone,email:email,business:BUSINESS.name,source:"website-chat-widget",language:LANG,businessId:BUSINESS.businessId||"",market:market(),createdAt:new Date().toISOString()} : {name:name,phone:phone,email:email,businessId:BUSINESS.businessId||undefined,message:t("leadMessage"),language:LANG,market:market(),business:BUSINESS.name,businessContext:businessContext()};
     return window.fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
       .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r; })
       .finally(function(){ leadSubmitting=false; });
@@ -505,13 +505,13 @@
     function show(text, skipHistory) {
       typing.textContent = text;
       messagesEl.scrollTop = messagesEl.scrollHeight;
-      // Съобщенията от резервацията (име/телефон) не влизат в историята, която се праща към AI.
+      // Съобщенията от резервацията (име/телефон/имейл) не влизат в историята, която се праща към AI.
       if (skipHistory) return;
       state.history.push({ role: "user", content: userText });
       state.history.push({ role: "assistant", content: text });
       if (state.history.length > 20) state.history = state.history.slice(-20);
     }
-    // Запазването на час (име → телефон) винаги се води локално,
+    // Запазването на час (име → телефон → опционален имейл) винаги се води локално,
     // за да стигне заявката сигурно до /api/lead.
     // Фактите за бизнеса (работно време, цени/услуги, адрес, телефон, FAQ) се отговарят локално преди AI/сървърната заявка:
     // „до колко часа работите“, „работно време“ и „opening hours“ не
@@ -527,8 +527,8 @@
             .then(function () { show(r.text, true); })
             .catch(function () {
               show(t("leadFailed"), true);
-              // клиентът може да въведе телефона отново, без да пише името пак
-              state.leadStep = "phone"; state.lead = { name: r.lead.name };
+              // клиентът може да въведе имейла отново или „пропусни“, без име и телефон пак
+              state.leadStep = "email"; state.lead = { name: r.lead.name, phone: r.lead.phone, email: r.lead.email || "" }; state.emailTries = 0;
             });
         } else show(r.text, inLeadFlow);
       }, 450);
@@ -654,5 +654,5 @@
   }
 
   // За тестове и бъдеща интеграция.
-  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, businessContext: businessContext, BUSINESS: BUSINESS, language: LANG, market: market, I18N: I18N, t: t, botRespond: botRespond, _state: state };
+  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, validEmail: validEmail, isSkipEmail: isSkipEmail, businessContext: businessContext, BUSINESS: BUSINESS, language: LANG, market: market, I18N: I18N, t: t, botRespond: botRespond, _state: state };
 })();
