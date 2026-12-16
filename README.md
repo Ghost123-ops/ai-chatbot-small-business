@@ -51,6 +51,15 @@ are given in the customer's language.
 
 Standard means ready, prepared answers; AI means a free AI conversation. Both deliver leads to Telegram + email in 8 languages. Booking is honest name+phone lead capture — the bot sends the lead and the business confirms the appointment. No contract, cancel anytime. [Terms of Use / Условия / 이용약관](terms.html) · [Privacy / Поверителност](privacy.html). Contact: voltaichatbot@gmail.com — Volt AI Chatbot, Burgas, Bulgaria.
 
+## Partner programme
+
+Recommend Volt AI Chatbot to businesses and earn **15% of the monthly fee**
+for every client you bring — recurring, for as long as they stay subscribed
+(€29/mo plan → €4.35/mo, €49/mo plan → €7.35/mo). You get a personal partner
+code that is recorded with every enquiry, so your commission is tracked.
+Details and the sign-up form: [Partners page](partners.html) ·
+live: https://ghost123-ops.github.io/ai-chatbot-small-business/partners.html
+
 ## How it works
 
 - **Quick buttons:** Prices / Opening hours / Book appointment / Address.
@@ -58,10 +67,23 @@ Standard means ready, prepared answers; AI means a free AI conversation. Both de
   parking and more — from the business's own data only.
 - **Lead capture:** "Book appointment" asks for name, then phone, and sends the
   lead to the owner (backend endpoint / webhook → e-mail, Telegram or CRM). Every lead payload (webhook and `/api/lead`) includes `language`, `businessId` and `market` (e.g. `bg` / `en` / `kr`, configurable via `market` in `BUSINESS_CONFIG`).
-- **Human handoff:** on "I want a human" the chat gives the business phone
-  number; in the full version the conversation can go to a shared inbox.
+- **Booking button:** when a customer wants an appointment, the chat shows a
+  real booking button that opens the business's own online calendar
+  (e.g. Cal.com) in a new tab.
+- **Human handoff:** a "Talk to a human" button sends the lead — with the
+  recent conversation as context — straight to the owner on Telegram, and the
+  customer also sees the business phone number.
 - **Honest fallback:** if a question is not understood, the chat says so and
-  offers booking or a phone call instead of making things up.
+  offers booking or a phone call instead of making things up. In the full
+  version, questions the bot could not answer are logged for the owner, with
+  a weekly digest, so the missing answers can be added.
+- **Owner reporting (full version):** every lead arrives on Telegram and by
+  email with a short AI summary, and once a month the owner gets a report of
+  leads and unanswered questions.
+- **Automatic activation via Stripe (full version):** a completed Stripe
+  payment switches the client's chatbot on automatically; a failed payment
+  leaves a 3-day grace period, and a cancelled subscription switches it off
+  with a polite notice — no manual work for anyone.
 
 ### Demo vs. full version — honestly
 
@@ -141,6 +163,7 @@ no silent demo fallback. Leads without a
 | File | What it is |
 |---|---|
 | `index.html` | Volt AI Chatbot sales/demo page (BG/EN/한국어, SEO meta synced per language) with the chat embedded |
+| `partners.html` | Partner programme page (15% recurring commission) with a sign-up form that posts straight to the owner |
 | `widget.js` | Volt AI Chatbot logic — one file, no libraries, greeting + aiError in 8 languages, lead language/businessId/market, Gemini timeout |
 | `widget.css` | Chat styles, mobile-friendly, accessible |
 | `config.example.json` | Example business data structure |
@@ -164,7 +187,8 @@ The production backend is private and is not part of this repo.
 
 ## Contact
 
-- Facebook: https://www.facebook.com/profile.php?id=61597168307768
+- Email: voltaichatbot@gmail.com
+- Facebook Page: https://www.facebook.com/voltaichatbot
 - Instagram: https://www.instagram.com/aibot.business/
 - Live demo: https://ghost123-ops.github.io/ai-chatbot-small-business/
 
@@ -186,6 +210,9 @@ Volt AI Chatbot — лек чат за бизнеси на 8 езика (bg, en,
   `businessContext` с данните на бизнеса, а AI отговаря само с тях и не
   измисля цени.
 - **Цени (в евро):** Pilot първо плащане 0 € (първи месец безплатно), после 29 €/месец; Standard първо плащане 128 € (99 € инсталация + 29 € първи месец), после 29 €/месец; AI първо плащане 198 € (149 € инсталация + 49 € първи месец), после 49 €/месец. [Условия / Terms / 이용약관](terms.html).
+- **Партньори:** 15% комисиона от месечната такса за всеки доведен клиент,
+  докато е абониран — подробности и форма за записване:
+  [Партньорска страница](partners.html).
 - **Предстои:** истински AI по подразбиране, глас, WhatsApp/Instagram/
   Messenger, календар със свободни часове, плащания, анализи и CRM.
 
