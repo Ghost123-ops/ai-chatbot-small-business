@@ -636,7 +636,23 @@
     if (!url || !window.fetch) { leadSubmitting=false; return Promise.reject(new Error("no endpoint")); }
     var payload = BUSINESS.leadEndpoint ? {name:name,phone:phone,email:email,business:BUSINESS.name,source:"website-chat-widget",language:LANG,businessId:BUSINESS.businessId||"",market:market(),createdAt:new Date().toISOString()} : {name:name,phone:phone,email:email,businessId:BUSINESS.businessId||undefined,message:t("leadMessage"),language:LANG,market:market(),business:BUSINESS.name,businessContext:businessContext()};
     return window.fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
-      .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r; })
+      .then(function(r){
+        if(!r.ok) throw new Error("http "+r.status);
+        // Потвърждение от сървъра: при /api/lead (през apiBase) тялото трябва
+        // изрично да каже ok:true / success:true — гол HTTP 200 не стига,
+        // защото заявката може да е отхвърлена след приемането ѝ и тогава
+        // клиентът не трябва да вижда „Готово“. При директен leadEndpoint
+        // (n8n webhook) n8n не връща {ok:true}, затова там HTTP 200 без
+        // изрично ok:false / success:false се приема за успех.
+        var viaApi = !BUSINESS.leadEndpoint;
+        function confirmed(data){
+          if (data && (data.ok === false || data.success === false)) throw new Error("lead not confirmed");
+          if (viaApi && !(data && (data.ok === true || data.success === true))) throw new Error("lead not confirmed");
+          return r;
+        }
+        if (r.json) return r.json().then(confirmed, function(){ return confirmed(null); });
+        return confirmed(null);
+      })
       .finally(function(){ leadSubmitting=false; });
   }
 

@@ -65,7 +65,9 @@ window.BUSINESS_CONFIG = {
   }
 
   // 1) Lead webhook payload
-  stubFetch(function () { return okJson({}); });
+  // Round 2 fix 1: /api/lead must explicitly confirm with {ok:true};
+  // the direct webhook accepts a bare HTTP 200.
+  stubFetch(function (url) { return /\/api\/lead$/.test(String(url)) ? okJson({ ok: true }) : okJson({}); });
   Promise.resolve(W.saveLead({ name: "Test User", phone: "+359881234567", email: "test@example.com" })).then(function () {
     check("lead webhook called", calls.length === 1 && /example\.test\/webhook/.test(calls[0].url));
     leadFields("lead webhook", calls[0] && calls[0].body); check("lead webhook email", !!(calls[0] && calls[0].body && calls[0].body.email === "test@example.com"), calls[0] && calls[0].body && calls[0].body.email);
@@ -77,7 +79,30 @@ window.BUSINESS_CONFIG = {
   }).then(function () {
     check("/api/lead called", calls.length === 1 && /\/api\/lead$/.test(calls[0].url));
     leadFields("/api/lead", calls[0] && calls[0].body); check("/api/lead email empty when skipped", !!(calls[0] && calls[0].body && calls[0].body.email === ""), calls[0] && calls[0].body && calls[0].body.email);
-    return Promise.resolve(W.saveLead({ name: "Test User", phone: "+359881234567", email: "not-valid" })).then(function () { check("saveLead rejects invalid email", false); }, function (e) { check("saveLead rejects invalid email", e.message === "validation"); }).then(function () { return new Promise(function (r) { setTimeout(r, 400); }); }); }).then(function () { var launcher = document.querySelector("button"); if (launcher) launcher.click(); // open chat so messages exist // 3) Gemini HTTP error -> aiError message (ko), no silent demo fallback
+    return Promise.resolve(W.saveLead({ name: "Test User", phone: "+359881234567", email: "not-valid" })).then(function () { check("saveLead rejects invalid email", false); }, function (e) { check("saveLead rejects invalid email", e.message === "validation"); }).then(function () { return new Promise(function (r) { setTimeout(r, 400); }); }); }).then(function () {
+    // 2b) Round 2 fix 1: saveLead confirmation semantics.
+    // /api/lead (apiBase) requires an explicit {ok:true}/{success:true};
+    // a direct leadEndpoint webhook still accepts a bare HTTP 200.
+    function outcome(body) {
+      stubFetch(function () { return okJson(body); });
+      return Promise.resolve(W.saveLead({ name: "Test User", phone: "+359881234567" })).then(function () { return true; }, function () { return false; });
+    }
+    W.BUSINESS.leadEndpoint = ""; W.BUSINESS.apiBase = "https://example.test";
+    return outcome({}).then(function (ok) {
+      check("/api/lead HTTP 200 with {} (no confirmation) rejects (fix 1a)", !ok);
+      return outcome({ ok: false });
+    }).then(function (ok) {
+      check("/api/lead {ok:false} rejects (fix 1b)", !ok);
+      return outcome({ ok: true });
+    }).then(function (ok) {
+      check("/api/lead {ok:true} succeeds (fix 1c)", ok);
+      W.BUSINESS.leadEndpoint = "https://example.test/webhook";
+      return outcome({});
+    }).then(function (ok) {
+      check("leadEndpoint webhook HTTP 200 {} still succeeds (fix 1d)", ok);
+      W.BUSINESS.leadEndpoint = ""; W.BUSINESS.apiBase = "https://example.test";
+    });
+  }).then(function () { var launcher = document.querySelector("button"); if (launcher) launcher.click(); // open chat so messages exist // 3) Gemini HTTP error -> aiError message (ko), no silent demo fallback
     calls = [];
     stubFetch(function () {
       return Promise.resolve({ ok: false, status: 500, json: function () { return Promise.resolve({}); } });
