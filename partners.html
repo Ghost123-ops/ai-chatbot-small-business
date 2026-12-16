@@ -124,8 +124,13 @@
           name: val("pf-name"),
           business: val("pf-business"),
           phone: val("pf-phone"),
+          // n8n процесът „Volt - Partner Enquiry" записва в таблицата
+          // полетата contact и partnerCode — пращаме и двата варианта,
+          // за да не се губят телефонът и партньорският код.
+          contact: val("pf-phone"),
           email: val("pf-email"),
           code: val("pf-code"),
+          partnerCode: val("pf-code"),
           message: val("pf-message")
         };
         submitBtn.disabled = true;
