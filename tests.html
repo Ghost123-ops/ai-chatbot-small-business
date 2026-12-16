@@ -121,13 +121,14 @@ window.BUSINESS_CONFIG = {
     check("short address question is answered locally (no AI call)", calls.length === 0, String(calls.length));
     window.fetch = realFetch;
     W.BUSINESS.services = keepSvc; W.BUSINESS.address = keepAddr; W.BUSINESS.apiBase = keepApi;
-    /* 4b) Booking lead flow: име -> телефон -> опционален имейл (skip / валидация). */ W._state.leadStep = null; W._state.lead = {}; var rBook = W.getBotReply("예약하기"); check("booking flow asks name first", W._state.leadStep === "name", rBook.text); var rName = W.getBotReply("Тест Тестов"); check("booking flow asks phone after name", W._state.leadStep === "phone", rName.text); var rPhone = W.getBotReply("+359 88 123 4567"); check("booking flow asks optional email after phone", W._state.leadStep === "email" && !rPhone.lead && /이메일/.test(rPhone.text), rPhone.text); var rBad = W.getBotReply("not-an-email@"); check("invalid email is re-asked, lead not sent yet", W._state.leadStep === "email" && !rBad.lead && rBad.text === W.I18N.ko.badEmail, rBad.text); var rEmail = W.getBotReply("test@example.com"); check("valid email completes lead with email", !!rEmail.lead && rEmail.lead.name === "Тест Тестов" && rEmail.lead.phone === "+359 88 123 4567" && rEmail.lead.email === "test@example.com" && rEmail.text.indexOf("test@example.com") !== -1, JSON.stringify(rEmail.lead)); W._state.leadStep = "email"; W._state.lead = { name: "Тест Тестов", phone: "+359 88 123 4567" }; W._state.emailTries = 0; var rSkip = W.getBotReply("пропусни"); check("пропусни skips optional email", !!rSkip.lead && rSkip.lead.email === "" && W._state.leadStep === null, JSON.stringify(rSkip.lead)); W._state.leadStep = "email"; W._state.lead = { name: "Test Testov", phone: "+359 88 123 4567" }; var rSkipEn = W.getBotReply("skip"); check("skip skips optional email", !!rSkipEn.lead && rSkipEn.lead.email === ""); check("validEmail accepts/rejects", W.validEmail("a.b+tag@example.co.uk") && !W.validEmail("a@b") && !W.validEmail("a b@example.com") && !W.validEmail("@example.com")); check("isSkipEmail knows 8 languages", ["пропусни", "skip", "überspringen", "omitir", "passer", "geç", "пропустить", "건너뛰기"].every(function (w) { return W.isSkipEmail(w); })); // 5) Rebrand + SEO meta sync strings in the other files
+    /* 4b) Booking lead flow: име -> телефон -> опционален имейл (skip / валидация). */ W._state.leadStep = null; W._state.lead = {}; var rBook = W.getBotReply("예약하기"); check("booking flow asks name first", W._state.leadStep === "name", rBook.text); var rName = W.getBotReply("Тест Тестов"); check("booking flow asks phone after name", W._state.leadStep === "phone", rName.text); var rPhone = W.getBotReply("+359 88 123 4567"); check("booking flow submits the lead right after phone (bug 1 fix; email stays optional)", W._state.leadStep === "email" && !!rPhone.lead && rPhone.lead.name === "Тест Тестов" && rPhone.lead.phone === "+359 88 123 4567" && rPhone.lead.email === "" && /이메일/.test(rPhone.text), rPhone.text); var rBad = W.getBotReply("not-an-email@"); check("invalid email is re-asked without a second lead", W._state.leadStep === "email" && !rBad.lead && rBad.text === W.I18N.ko.badEmail, rBad.text); var rEmail = W.getBotReply("test@example.com"); check("email after submission is noted, no duplicate lead (bug 1)", !rEmail.lead && rEmail.text.indexOf("test@example.com") !== -1 && W._state.leadStep === null, rEmail.text); W._state.leadStep = "email"; W._state.lead = { name: "Тест Тестов", phone: "+359 88 123 4567" }; W._state.emailTries = 0; var rSkip = W.getBotReply("пропусни"); check("пропусни skips optional email", !!rSkip.lead && rSkip.lead.email === "" && W._state.leadStep === null, JSON.stringify(rSkip.lead)); W._state.leadStep = "email"; W._state.lead = { name: "Test Testov", phone: "+359 88 123 4567" }; var rSkipEn = W.getBotReply("skip"); check("skip skips optional email", !!rSkipEn.lead && rSkipEn.lead.email === ""); check("validEmail accepts/rejects", W.validEmail("a.b+tag@example.co.uk") && !W.validEmail("a@b") && !W.validEmail("a b@example.com") && !W.validEmail("@example.com")); check("isSkipEmail knows 8 languages", ["пропусни", "skip", "überspringen", "omitir", "passer", "geç", "пропустить", "건너뛰기"].every(function (w) { return W.isSkipEmail(w); })); // 5) Rebrand + SEO meta sync strings in the other files
     return Promise.all(["index.html", "privacy.html", "README.md"].map(function (f) {
       return realFetch(f).then(function (r) { return r.text(); });
     }));
   }).then(function (texts) {
     var index = texts[0], privacy = texts[1], readme = texts[2];
     check("index.html rebranded", index.indexOf("Volt AI Chatbot") !== -1);
+    check("index has English demo business override (bug 8)", index.indexOf('lang === "en"') !== -1 && index.indexOf("Men's haircut") !== -1 && index.indexOf("Haircut + beard") !== -1 && index.indexOf("Burgas, 1 Aleksandrovska St. (sample address)") !== -1 && index.indexOf("We accept payment in cash and by bank card.") !== -1);
     ["bg", "en", "ko"].forEach(function (lang) {
       check("index SEO " + lang + " title/description", new RegExp(lang + ": \\{ title: \"Volt AI Chatbot").test(index));
       check("index hreflang " + lang, index.indexOf('hreflang="' + lang + '"') !== -1);
@@ -150,6 +151,46 @@ window.BUSINESS_CONFIG = {
   W.BUSINESS.services = [];
   W.BUSINESS.workingHours = "";
   W._state.leadStep = null;
+  /* 6) Bug fixes 2026-12-16 */
+  check("isSkipEmail recognises 'не искам имейл' as skip (bug 2)", W.isSkipEmail("не искам имейл") && W.isSkipEmail("без имейл") && W.isSkipEmail("нямам имейл") && W.isSkipEmail("I don't want email") && W.isSkipEmail("no email"));
+  W._state.leadStep = "email"; W._state.lead = { name: "A B", phone: "+359881234567" }; W._state.leadSubmitted = false; W._state.emailTries = 0;
+  var rSkipPhrase = W.getBotReply("не искам имейл");
+  check("'не искам имейл' completes the lead without email (bug 2)", !!rSkipPhrase.lead && rSkipPhrase.lead.email === "" && W._state.leadStep === null, JSON.stringify(rSkipPhrase.lead));
+  check("extractPhone pulls a number out of a sentence (bug 4)", W.extractPhone("моят номер е 0888123456") === "0888123456" && W.extractPhone("няма номер тук") === "");
+  W.BUSINESS.services = [{ name: "Мъжко подстригване", price: "13 €" }];
+  W.BUSINESS.workingHours = "Понеделник – Събота: 09:00 – 19:00";
+  W._state.leadStep = null; W._state.lead = {};
+  W.getBotReply("запази час");
+  var rPriceAtName = W.getBotReply("колко струва подстригването");
+  check("price question at the name step is answered, not taken as a name (bug 7)", W._state.leadStep === "name" && !W._state.lead.name && rPriceAtName.text.indexOf("13 €") !== -1, rPriceAtName.text);
+  var rStopanov = W.getBotReply("Иван Стопанов");
+  check("name 'Иван Стопанов' is not treated as cancel (bug 6)", W._state.leadStep === "phone" && W._state.lead.name === "Иван Стопанов", rStopanov.text);
+  var rHoursAtPhone = W.getBotReply("В колко часа отваряте?");
+  check("hours question at the phone step is answered and the lead is kept (bug 3)", W._state.leadStep === "phone" && W._state.lead.name === "Иван Стопанов" && rHoursAtPhone.text.indexOf("09:00") !== -1, rHoursAtPhone.text);
+  var rPhoneSentence = W.getBotReply("моят номер е 0888123456");
+  check("phone inside a sentence submits the lead immediately (bugs 4+1)", !!rPhoneSentence.lead && rPhoneSentence.lead.phone === "0888123456" && rPhoneSentence.lead.name === "Иван Стопанов" && W._state.leadStep === "email", JSON.stringify(rPhoneSentence.lead));
+  var rEmailLate = W.getBotReply("test@example.com");
+  check("email given after submission does not duplicate the lead (bug 1)", !rEmailLate.lead && W._state.leadStep === null, rEmailLate.text);
+  W._state.leadStep = null; W._state.lead = {};
+  var rCome = W.getBotReply("Искам да дойда утре в 15:00");
+  check("'Искам да дойда утре в 15:00' starts booking (bug 5)", W._state.leadStep === "name", rCome.text);
+  W._state.leadStep = null; W._state.lead = {};
+  W.getBotReply("iskam chas za utre");
+  check("'iskam chas za utre' starts booking (bug 5)", W._state.leadStep === "name");
+  W._state.leadStep = null; W._state.lead = {};
+  W.getBotReply("iskam chas, nomerat mi e 0888123456");
+  var rNameAfterPhone = W.getBotReply("Ivan Petrov");
+  check("phone given with booking intent is captured and used after the name (bug 5)", !!rNameAfterPhone.lead && rNameAfterPhone.lead.phone === "0888123456" && rNameAfterPhone.lead.name === "Ivan Petrov", JSON.stringify(rNameAfterPhone.lead));
+  W._state.leadStep = null; W._state.lead = {};
+  var rCancelRes = W.getBotReply("Искам да откажа резервацията си");
+  check("cancelling an existing reservation does not start a booking (bug 6)", W._state.leadStep === null && rCancelRes.text === W.t("cancelReservation"), rCancelRes.text);
+  W._state.leadStep = null; W._state.lead = {};
+  W.getBotReply("запази час");
+  var rStop = W.getBotReply("стоп");
+  check("a real 'стоп' still cancels the flow (bug 6)", W._state.leadStep === null && rStop.text === W.I18N[W.language].cancelled, rStop.text);
+  W.BUSINESS.services = [];
+  W.BUSINESS.workingHours = "";
+  W._state.leadStep = null; W._state.lead = {};
   finish();
   }).catch(function (err) {
     check("test run completed without exception", false, String(err && err.message || err));

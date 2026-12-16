@@ -205,6 +205,28 @@
           ]
         });
       }
+      if (lang === "en") {
+        // Пълен английски демо бизнес (като корейския override по-горе):
+        // име, адрес, телефон, услуги в € и FAQ на английски, за да не се
+        // показват българските демо данни в чата при ?lang=en.
+        Object.assign(config, {
+          name: "Barbershop “Stil”",
+          tagline: "Men's haircuts and shaving in Burgas",
+          phone: "+359 88 000 0000",
+          address: "Burgas, 1 Aleksandrovska St. (sample address)",
+          services: [
+            { name: "Men's haircut", price: "€13" },
+            { name: "Haircut + beard", price: "€18" },
+            { name: "Beard trim", price: "€8" },
+            { name: "Kids' haircut", price: "€10" }
+          ],
+          faq: [
+            { keywords: ["parking", "park"], answer: "There is a paid car park nearby, and free spaces are often available on the surrounding streets." },
+            { keywords: ["card", "payment", "pay", "cash"], answer: "We accept payment in cash and by bank card." },
+            { keywords: ["kids", "children", "child"], answer: "Yes, we cut children's hair too. A kids' haircut is €10." }
+          ]
+        });
+      }
       window.BUSINESS_CONFIG = config;
       var SEO = { bg: { title: "Volt AI Chatbot — чатбот за бизнеси | Отговаря на клиенти 24/7", description: "Volt AI Chatbot — чат за бизнеси: отговаря за цени, работно време и адрес и събира име и телефон за запитвания.", locale: "bg_BG" }, en: { title: "Volt AI Chatbot — website chatbot for businesses | Answers customers 24/7", description: "Volt AI Chatbot — a website chat for businesses that answers questions about prices, opening hours and address 24/7 and sends name-and-phone enquiries.", locale: "en_US" }, ko: { title: "Volt AI Chatbot — 비즈니스를 위한 웹사이트 챗봇 | 24/7 고객 응대", description: "Volt AI Chatbot — 가격, 영업시간, 주소를 24/7 안내하고 이름과 전화번호 문의를 전달하는 비즈니스용 웹사이트 채팅입니다.", locale: "ko_KR" } }; var seo = SEO[lang] || SEO.bg; document.title = seo.title; document.documentElement.lang = lang; [["description", seo.description], ["og:title", seo.title], ["og:description", seo.description], ["og:locale", seo.locale], ["twitter:title", seo.title], ["twitter:description", seo.description]].forEach(function (pair) { var el = document.querySelector('meta[name="' + pair[0] + '"], meta[property="' + pair[0] + '"]'); if (el) el.setAttribute("content", pair[1]); }); if (lang === "en" || lang === "ko") {
         if (false) document.title = lang === "ko"

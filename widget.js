@@ -210,6 +210,89 @@
       leadMessage: "Заявка на запись из чата сайта", askEmail: "Спасибо! Если хотите автоматическое подтверждение по почте, напишите ваш email. Если нет — напишите «пропустить».", badEmail: "Этот email выглядит недействительным. Напишите действительный email, напр. name@example.com, или «пропустить».", bookedEmail: "Готово, {name}! Я сохранил вашу заявку и мы отправим подтверждение на {email}. Мы также позвоним для подтверждения.[[ Если срочно, звоните: {phone}.]]" }, ko:{greeting:"안녕하세요! Volt AI Chatbot, {name}의 가상 도우미입니다. 가격, 영업시간, 예약에 대해 도와드릴 수 있습니다. 무엇을 알고 싶으신가요?", quick:["가격","영업시간","예약하기","주소"], placeholder:"메시지를 입력하세요…", send:"보내기", subtitle:"보통 바로 답변드립니다", launcher:"💬 채팅", openChat:"채팅 열기", closeChat:"채팅 닫기", chatWith:"{name} 채팅", messages:"채팅 메시지", askName:"네, 기꺼이 도와드리겠습니다! 예약을 위해 먼저 성함을 알려 주세요.", askPhone:"감사합니다, {name}님! 확인을 위해 어떤 전화번호로 연락드리면 될까요? (+82 10-1234-5678 형식도 가능합니다)", booked:"완료했습니다, {name}님! 요청을 저장했습니다. 확인을 위해 전화드리겠습니다.[[ 급하시면 {phone}(으)로 전화해 주세요.]]", services:"서비스와 가격은 다음과 같습니다:", hours:"영업시간:", address:"주소는 다음과 같습니다: {address}", phone:"{phone}(으)로 전화하실 수 있습니다.", human:"네, 물론입니다. 담당자가 연락드리겠습니다.[[ {phone}(으)로 전화하셔도 됩니다.]] 성함을 알려 주시겠어요?", thanks:"천만에요! 다른 궁금한 점이 있으시면 편하게 물어보세요.",aiError:"죄송합니다. AI 서비스(Gemini) 응답이 지연되거나 오류가 발생했습니다. 잠시 후 다시 시도하거나 사업장에 직접 문의해 주세요.", fallback:"죄송합니다. 잘 이해하지 못했습니다. 가격, 영업시간, 주소, 예약에 대해 도와드릴 수 있습니다. 담당자의 전화를 원하시면 \"예약하기\"라고 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", leadFailed:"전송에 실패했습니다. 다시 시도할 수 있도록 이메일을 다시 입력하시거나 \"건너뛰기\"라고 입력해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", consent:"전화번호를 입력하시면 {business}에서 이 요청과 관련해 연락드리는 데 동의하시는 것입니다.", badPhone:"전화번호를 확인할 수 없습니다. +82 10-1234-5678처럼 최소 7자리 숫자로 입력하시거나 \"취소\"라고 입력해 주세요.", cancelled:"알겠습니다. 요청을 취소했습니다. 다른 궁금한 점이 있으시면 물어보세요.", leadMessage:"웹사이트 채팅을 통한 예약 요청", askEmail:"감사합니다! 이메일로 자동 확인을 받으시려면 이메일 주소를 입력해 주세요. 원하지 않으시면 \"건너뛰기\"라고 입력해 주세요.", badEmail:"이메일 주소가 올바르지 않은 것 같습니다. name@example.com처럼 올바른 이메일을 입력하시거나 \"건너뛰기\"라고 입력해 주세요.", bookedEmail:"완료했습니다, {name}님! 요청을 저장했고 {email}(으)로 확인 메일을 보내드리겠습니다. 확인을 위해 전화도 드리겠습니다.[[ 급하시면 {phone}(으)로 전화해 주세요.]]"}
   };
 
+
+  // Допълнителни текстове (2026-12-16): отказ на съществуваща резервация,
+  // отбелязан имейл след вече изпратена заявка, пропускане на имейла след
+  // изпращане. В отделен блок, за да не се пипат големите редове по-горе.
+  var EXTRA_I18N = {
+    bg: { cancelReservation: "Разбирам — отказ на вече направена резервация не става през чата. Моля, обадете се на бизнеса[[ на {phone}]], за да откажете часа си.", emailNoted: "Благодаря! Отбелязах имейла ви {email}. Заявката ви вече е записана и ще ви се обадим на посочения телефон, за да потвърдим часа.", emailSkipOk: "Добре — без потвърждение по имейл. Заявката ви вече е записана; ще ви се обадим на посочения телефон, за да потвърдим часа." },
+    en: { cancelReservation: "I understand — cancelling an existing reservation cannot be done through this chat. Please call the business[[ at {phone}]] to cancel your appointment.", emailNoted: "Thank you! I noted your email {email}. Your request is already saved and we will call you to confirm the appointment.", emailSkipOk: "Okay — no email confirmation. Your request is already saved; we will call you to confirm the appointment." },
+    de: { cancelReservation: "Verstanden — eine bestehende Reservierung kann nicht über diesen Chat storniert werden. Bitte rufen Sie das Unternehmen[[ unter {phone}]] an, um Ihren Termin abzusagen.", emailNoted: "Danke! Ich habe Ihre E-Mail {email} notiert. Ihre Anfrage ist bereits gespeichert; wir rufen Sie zur Bestätigung an.", emailSkipOk: "In Ordnung — keine E-Mail-Bestätigung. Ihre Anfrage ist bereits gespeichert; wir rufen Sie zur Bestätigung an." },
+    es: { cancelReservation: "Entiendo: cancelar una reserva existente no se puede hacer desde este chat. Llame al negocio[[ al {phone}]] para cancelar su cita.", emailNoted: "¡Gracias! He anotado su email {email}. Su solicitud ya está guardada y le llamaremos para confirmar la cita.", emailSkipOk: "De acuerdo: sin confirmación por email. Su solicitud ya está guardada; le llamaremos para confirmar la cita." },
+    fr: { cancelReservation: "Je comprends — l'annulation d'une réservation existante ne peut pas se faire via ce chat. Veuillez appeler l'entreprise[[ au {phone}]] pour annuler votre rendez-vous.", emailNoted: "Merci ! J'ai noté votre e-mail {email}. Votre demande est déjà enregistrée et nous vous appellerons pour confirmer le rendez-vous.", emailSkipOk: "D'accord — pas de confirmation par e-mail. Votre demande est déjà enregistrée ; nous vous appellerons pour confirmer le rendez-vous." },
+    tr: { cancelReservation: "Anlıyorum — mevcut bir rezervasyon bu sohbet üzerinden iptal edilemez. Randevunuzu iptal etmek için lütfen işletmeyi[[ {phone} numarasından]] arayın.", emailNoted: "Teşekkürler! E-postanızı ({email}) not aldım. Talebiniz zaten kaydedildi; randevuyu onaylamak için sizi arayacağız.", emailSkipOk: "Tamam — e-posta onayı yok. Talebiniz zaten kaydedildi; randevuyu onaylamak için sizi arayacağız." },
+    ru: { cancelReservation: "Понимаю — отменить существующую запись через этот чат нельзя. Пожалуйста, позвоните в бизнес[[ по телефону {phone}]], чтобы отменить запись.", emailNoted: "Спасибо! Я отметил ваш email {email}. Ваша заявка уже сохранена, и мы позвоним для подтверждения.", emailSkipOk: "Хорошо — без подтверждения по почте. Ваша заявка уже сохранена; мы позвоним для подтверждения." },
+    ko: { cancelReservation: "이해합니다 — 기존 예약 취소는 이 채팅으로 할 수 없습니다. 예약을 취소하시려면 사업장[[ {phone}]](으)로 전화해 주세요.", emailNoted: "감사합니다! 이메일 {email}(을)를 기록했습니다. 요청은 이미 저장되었으며, 예약 확인을 위해 전화드리겠습니다.", emailSkipOk: "알겠습니다 — 이메일 확인은 보내지 않습니다. 요청은 이미 저장되었으며, 예약 확인을 위해 전화드리겠습니다." }
+  };
+  Object.keys(EXTRA_I18N).forEach(function (lang) {
+    if (!I18N[lang]) return;
+    Object.keys(EXTRA_I18N[lang]).forEach(function (k) { I18N[lang][k] = EXTRA_I18N[lang][k]; });
+  });
+
+  // Късите думи за отказ („стоп“, „stop“, „спри“, „stopp“) се търсят само
+  // като ЦЕЛИ думи/токени — иначе фамилия като „Стопанов“ се приемаше за отказ.
+  var SHORT_CANCEL_WORDS = ["стоп", "stop", "спри", "stopp"];
+  function isCancel(text) {
+    var tokens = text.split(" ");
+    for (var i = 0; i < SHORT_CANCEL_WORDS.length; i++) {
+      if (tokens.indexOf(SHORT_CANCEL_WORDS[i]) !== -1) return true;
+    }
+    var rest = CANCEL_WORDS.filter(function (w) { return SHORT_CANCEL_WORDS.indexOf(w) === -1; });
+    return hasWord(text, rest);
+  }
+
+  // Отказ на ВЕЧЕ направена резервация — отделно от отказа на текущата заявка.
+  var CANCEL_RESERVATION_WORDS = ["откажа резервацията", "откажи резервацията", "откажа часа", "откажи часа",
+    "откажа записания час", "анулирам резервация", "анулирай резервацията", "отменям резервацията",
+    "cancel my reservation", "cancel my booking", "cancel my appointment", "cancel the reservation", "cancel the booking"];
+  function isCancelReservation(text) { return containsAny(text, CANCEL_RESERVATION_WORDS); }
+
+  // Вади телефон от цяло изречение („моят номер е 0888123456“): търси се
+  // последователност от 7–15 цифри с позволени разделители/плюс.
+  function extractPhone(raw) {
+    var s = String(raw || "");
+    var m = s.match(/\+?\d[\d\s().\-]{5,}\d/);
+    if (m) {
+      var digits = m[0].replace(/\D/g, "");
+      if (digits.length >= 7 && digits.length <= 15) return m[0].trim();
+    }
+    return validPhone(s) ? s.trim() : "";
+  }
+
+  // Отговор на въпрос за факт (FAQ, цени/услуги, работно време, адрес,
+  // телефон на бизнеса) ПО ВРЕМЕ на заявка — без да се губи събраното.
+  function inFlowFactReply(text) {
+    for (var i = 0; i < BUSINESS.faq.length; i++) {
+      if (containsAny(text, BUSINESS.faq[i].keywords)) return BUSINESS.faq[i].answer;
+    }
+    var info = [];
+    if (BUSINESS.services.length && (hasWord(text, PRICE_WORDS) || hasWord(text, SERVICE_WORDS))) info.push(servicesText());
+    if (BUSINESS.workingHours && hasWord(text, HOURS_WORDS)) info.push(t("hours") + "\n" + BUSINESS.workingHours);
+    if (BUSINESS.address && hasWord(text, ADDRESS_WORDS)) info.push(t("address"));
+    if (!info.length && BUSINESS.phone && hasWord(text, PHONE_WORDS)) info.push(t("phone"));
+    return info.length ? info.join("\n\n") : null;
+  }
+
+  // Името, останало след изваждане на телефона от съобщение като
+  // „Иван, номерът ми е 0888123456“; "" ако няма чисто име от 1–3 думи.
+  function cleanNameText(raw, phoneStr) {
+    var stop = ["номер", "номерът", "телефон", "телефонът", "ми", "е", "my", "number", "phone", "is", "the"];
+    var words = String(raw).replace(phoneStr, " ").split(/\s+/).map(function (w) {
+      return w.replace(/^[.,;:!?„“"']+|[.,;:!?„“"']+$/g, "");
+    }).filter(function (w) { return w && stop.indexOf(w.toLowerCase()) === -1 && !/\d/.test(w); });
+    return words.length >= 1 && words.length <= 3 ? words.join(" ") : "";
+  }
+
+  // Заявката се изпраща ВЕДНАГА щом има валиден телефон (bug: затварянето
+  // на чата на въпроса за имейл губеше заявката). Имейлът остава опционален
+  // следващ шаг, който НЕ създава втора заявка.
+  function submitLeadAfterPhone() {
+    var lead = { name: state.lead.name, phone: state.lead.phone, email: "" };
+    state.lead = { name: lead.name, phone: lead.phone };
+    state.leadStep = "email"; state.emailTries = 0; state.leadSubmitted = true;
+    return { text: t("booked", { name: lead.name }) + "\n\n" + t("askEmail"), lead: lead };
+  }
+
   /* Език: config > браузър (напр. ko-KR -> ko) > страница > en. */ function detectLanguage() {
     var candidates = [
       BUSINESS.language,
@@ -247,6 +330,7 @@
     greeted: false,
     leadStep: null, // null | "name" | "phone" | "email"
     lead: {},
+    leadSubmitted: false, // заявката вече е изпратена (веднага след телефона)
     phoneTries: 0, emailTries: 0,
     history: [] // за AI сървъра: [{role:"user"|"assistant", content:"..."}]
   };
@@ -301,6 +385,7 @@
   // за работно време, не заявка за час.
   var BOOK_WORDS = ["запаз", "запиш", "запис", "резервац", "резервир", "искам час",
     "свободен час", "свободни часове", "свободни ли", "час за ",
+    "искам да дойда", "да дойда", "дойда утре", "iskam chas", "chas za", "iskam da doida", "zapisvam chas", "rezerviram",
     "book", "booking", "appointment", "reserve", "reservation", "termin", "buchen", "reservar",
     "cita", "rendez-vous", "rendez vous", "réserver", "randevu", "записаться", "запись", "записать", "예약", "예약하기"];
   // Само ясни фрази за "искам човек" — не голо "човек"/"human"/"person"/"agent"
@@ -336,7 +421,12 @@
   var SERVICE_WORDS = ["서비스", "헤어컷", "커트", "면도", "수염", "услуг", "предлагате", "правите", "подстригване", "брада", "бръснене", "service", "services", "haircut", "beard", "leistung", "leistungen", "servicio", "servicios", "prestation", "hizmet", "услуги", "стрижка"];
   var ADDRESS_WORDS = ["주소", "어디", "адрес", "къде", "намирате", "локация", "address", "where", "location", "adresse", "wo ", "dirección", "direccion", "donde", "dónde", "où", "adres", "nerede", "где"];
   var PHONE_WORDS = ["전화", "전화번호", "연락처", "телефон", "обаждане", "звънна", "контакт", "phone", "call", "contact", "telefon", "anrufen", "teléfono", "telefono", "llamar", "téléphone", "appeler", "ara", "позвонить"];
-  var PHONE_MAX_TRIES = 3; var EMAIL_MAX_TRIES = 3; /* Опционален имейл: пропусни/skip/... на 8 езика = без имейл, заявката продължава. */ var SKIP_EMAIL_WORDS = ["пропусни", "пропускам", "пропуснете", "без имейл", "без email", "нямам имейл", "нямам", "не", "не благодаря", "не искам", "по-късно", "skip", "no", "none", "no email", "no thanks", "not now", "later", "pass", "no thank you", "überspringen", "überspring", "ueberspringen", "nein", "keine", "keine e-mail", "keine email", "ohne e-mail", "später", "omitir", "saltar", "sin correo", "sin email", "no gracias", "ahora no", "no quiero", "passer", "ignorer", "non", "sans e-mail", "sans email", "non merci", "pas maintenant", "geç", "atla", "hayır", "hayir", "e-postam yok", "eposta yok", "yok", "istemiyorum", "sonra", "пропустить", "пропусти", "нет", "без почты", "без email", "нет почты", "не надо", "позже", "건너뛰기", "건너뛰", "건너뛸게요", "없음", "없어요", "아니요", "이메일 없음", "나중에", "패스", "-"]; function isSkipEmail(raw) { var n = normalize(raw); if (SKIP_EMAIL_WORDS.indexOf(n) !== -1) return true; var tokens = n.split(" "); return ["пропусни", "skip", "überspringen", "omitir", "saltar", "passer", "ignorer", "geç", "atla", "пропустить", "건너뛰기", "건너뛰"].some(function (w) { return tokens.indexOf(w) !== -1; }); } function validEmail(raw) { var email = String(raw || "").trim(); if (email.length < 6 || email.length > 254) return false; var parts = email.split("@"); if (parts.length !== 2 || !parts[0] || parts[0].length > 64 || parts[0].charAt(0) === "." || parts[0].slice(-1) === "." || email.indexOf("..") !== -1) return false; return /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(email.replace(/ /g, "")) && email.indexOf(" ") === -1; } function extractEmail(raw) { var m = String(raw || "").match(/[^\s<>()[\]{}„“"']+@[^\s<>()[\]{}„“"']+/); return m ? m[0].replace(/[.,;:!?]+$/, "") : ""; }
+  var PHONE_MAX_TRIES = 3; var EMAIL_MAX_TRIES = 3; /* Опционален имейл: пропусни/skip/... на 8 езика = без имейл, заявката продължава. */ var SKIP_EMAIL_WORDS = ["пропусни", "пропускам", "пропуснете", "без имейл", "без email", "нямам имейл", "нямам", "не", "не благодаря", "не искам", "по-късно", "skip", "no", "none", "no email", "no thanks", "not now", "later", "pass", "no thank you", "überspringen", "überspring", "ueberspringen", "nein", "keine", "keine e-mail", "keine email", "ohne e-mail", "später", "omitir", "saltar", "sin correo", "sin email", "no gracias", "ahora no", "no quiero", "passer", "ignorer", "non", "sans e-mail", "sans email", "non merci", "pas maintenant", "geç", "atla", "hayır", "hayir", "e-postam yok", "eposta yok", "yok", "istemiyorum", "sonra", "пропустить", "пропусти", "нет", "без почты", "без email", "нет почты", "не надо", "позже", "건너뛰기", "건너뛰", "건너뛸게요", "없음", "없어요", "아니요", "이메일 없음", "나중에", "패스", "-"]; function isSkipEmail(raw) { var n = normalize(raw); if (SKIP_EMAIL_WORDS.indexOf(n) !== -1) return true;
+    // Фрази, не само цели думи: „не искам имейл“, „нямам имейл“, „без имейл“,
+    // "no email", "I don't want email" (normalize прави от апострофа интервал: "don t").
+    var hasMailWord = n.indexOf("имейл") !== -1 || n.indexOf("email") !== -1 || n.indexOf("мейл") !== -1;
+    if (n.indexOf("no email") !== -1) return true;
+    if (hasMailWord && containsAny(n, ["не искам", "не желая", "без имейл", "без email", "без мейл", "нямам", "don t want", "do not want", "keine e-mail", "keine email"])) return true; var tokens = n.split(" "); return ["пропусни", "skip", "überspringen", "omitir", "saltar", "passer", "ignorer", "geç", "atla", "пропустить", "건너뛰기", "건너뛰"].some(function (w) { return tokens.indexOf(w) !== -1; }); } function validEmail(raw) { var email = String(raw || "").trim(); if (email.length < 6 || email.length > 254) return false; var parts = email.split("@"); if (parts.length !== 2 || !parts[0] || parts[0].length > 64 || parts[0].charAt(0) === "." || parts[0].slice(-1) === "." || email.indexOf("..") !== -1) return false; return /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(email.replace(/ /g, "")) && email.indexOf(" ") === -1; } function extractEmail(raw) { var m = String(raw || "").match(/[^\s<>()[\]{}„“"']+@[^\s<>()[\]{}„“"']+/); return m ? m[0].replace(/[.,;:!?]+$/, "") : ""; }
 
   // Факти от конфигурацията на бизнеса (работно време, цени/услуги,
   // адрес, телефон, FAQ) се отговарят локално, без AI/сървърна заявка —
@@ -363,13 +453,13 @@
     return T.quick.some(function (label) { return normalize(label) === n; });
   }
 
-  function leaveLeadFlow() { state.leadStep = null; state.lead = {}; state.phoneTries = 0; state.emailTries = 0; }
+  function leaveLeadFlow() { state.leadStep = null; state.lead = {}; state.leadSubmitted = false; state.phoneTries = 0; state.emailTries = 0; }
 
   // Дали съобщението по време на заявка е вход за стъпката (име/телефон),
   // или клиентът е питал нещо друго / иска да откаже.
   function isOffFlow(rawText, text) {
     var raw = String(rawText);
-    if (hasWord(text, CANCEL_WORDS) || isQuickLabel(raw) ||
+    if (isCancel(text) || isQuickLabel(raw) ||
         (BUSINESS.workingHours && wantsHours(text)) ||
         raw.indexOf("?") !== -1 || raw.length > 60) return true;
     // На стъпка "телефон" цяло изречение без цифри е въпрос, не номер.
@@ -386,28 +476,88 @@
     var text = normalize(rawText);
 
     // Lead capture flow: чакаме име, после телефон, после опционален имейл.
-    if (state.leadStep) { if (state.leadStep === "email" && isSkipEmail(rawText)) { var skipLead = { name: state.lead.name, phone: state.lead.phone, email: "" }; leaveLeadFlow(); return { text: t("booked", { name: skipLead.name }), lead: skipLead }; } if (state.leadStep === "email" && extractEmail(rawText)) { var foundEmail = extractEmail(rawText); if (validEmail(foundEmail)) { var emailLead = { name: state.lead.name, phone: state.lead.phone, email: foundEmail }; leaveLeadFlow(); return { text: t("bookedEmail", { name: emailLead.name, email: emailLead.email }), lead: emailLead }; } state.emailTries = (state.emailTries || 0) + 1; if (state.emailTries >= EMAIL_MAX_TRIES) { var noEmailLead = { name: state.lead.name, phone: state.lead.phone, email: "" }; leaveLeadFlow(); return { text: t("booked", { name: noEmailLead.name }), lead: noEmailLead }; } return { text: t("badEmail") }; }
+    if (state.leadStep) {
+      // --- Стъпка "имейл" (опционален) ---
+      if (state.leadStep === "email") {
+        if (isSkipEmail(rawText)) {
+          // Заявката вече е изпратена след телефона: пропускането на имейла
+          // НЕ създава втора заявка.
+          if (state.leadSubmitted) { leaveLeadFlow(); return { text: t("emailSkipOk") }; }
+          var skipLead = { name: state.lead.name, phone: state.lead.phone, email: "" };
+          leaveLeadFlow();
+          return { text: t("booked", { name: skipLead.name }), lead: skipLead };
+        }
+        var foundEmail = extractEmail(rawText);
+        if (foundEmail && validEmail(foundEmail)) {
+          if (state.leadSubmitted) { leaveLeadFlow(); return { text: t("emailNoted", { email: foundEmail }) }; }
+          var emailLead = { name: state.lead.name, phone: state.lead.phone, email: foundEmail };
+          leaveLeadFlow();
+          return { text: t("bookedEmail", { name: emailLead.name, email: emailLead.email }), lead: emailLead };
+        }
+        // Въпрос за факт на тази стъпка: отговаряме и питаме пак за имейл.
+        var emailFact = inFlowFactReply(text);
+        if (emailFact) return { text: emailFact + "\n\n" + t("askEmail") };
+        if (isCancel(text)) { leaveLeadFlow(); return { text: t("cancelled") }; }
+        state.emailTries = (state.emailTries || 0) + 1;
+        if (state.emailTries >= EMAIL_MAX_TRIES) {
+          if (state.leadSubmitted) { leaveLeadFlow(); return { text: t("emailSkipOk") }; }
+          var noEmailLead = { name: state.lead.name, phone: state.lead.phone, email: "" };
+          leaveLeadFlow();
+          return { text: t("booked", { name: noEmailLead.name }), lead: noEmailLead };
+        }
+        return { text: t("badEmail") };
+      }
+
+      // --- Стъпки "име" и "телефон" ---
+      if (isCancel(text)) { leaveLeadFlow(); return { text: t("cancelled") }; }
+
+      // На стъпка "телефон" номерът може да е в цяло изречение
+      // („моят номер е 0888123456“) — вадим го и изпращаме заявката веднага.
+      if (state.leadStep === "phone") {
+        var extracted = extractPhone(rawText);
+        if (extracted) {
+          state.lead.phone = extracted;
+          return submitLeadAfterPhone();
+        }
+      }
+
+      // Въпрос за факт по време на заявката (работно време, цени, услуги,
+      // адрес, телефон, FAQ): отговаряме и НЕ губим събраното име/телефон —
+      // питаме отново за текущата стъпка. Това оправя и случая въпрос за
+      // цена на стъпка "име" да бъде приет за име.
+      var fact = inFlowFactReply(text);
+      if (fact) {
+        var prompt = state.leadStep === "name" ? t("askName") : t("askPhone", { name: state.lead.name });
+        return { text: fact + "\n\n" + prompt };
+      }
+
       if (isOffFlow(rawText, text)) {
-        var cancelled = hasWord(text, CANCEL_WORDS);
         leaveLeadFlow();
-        if (cancelled) return { text: t("cancelled") };
         // иначе — клиентът пита нещо друго: отговаряме нормално по-долу
       } else if (state.leadStep === "name") {
+        // Телефон, даден заедно с името („Иван, номерът ми е 0888…“):
+        // пазим номера; ако остане чисто име — изпращаме заявката веднага.
+        var namePhone = extractPhone(rawText);
+        if (namePhone && !state.lead.phone) {
+          state.lead.phone = namePhone;
+          var cleaned = cleanNameText(rawText, namePhone);
+          if (!cleaned) return { text: t("askName") };
+          state.lead.name = cleaned;
+          return submitLeadAfterPhone();
+        }
         state.lead.name = rawText.trim();
+        // Телефонът вече е даден при самото желание за час — прескачаме
+        // стъпката за телефон и изпращаме заявката.
+        if (state.lead.phone) return submitLeadAfterPhone();
         state.leadStep = "phone";
         return { text: t("askPhone", { name: state.lead.name }) + " " + t("consent") };
       } else if (state.leadStep === "phone") {
-        if (!validPhone(rawText)) {
-          state.phoneTries = (state.phoneTries || 0) + 1;
-          if (state.phoneTries >= PHONE_MAX_TRIES) {
-            leaveLeadFlow();
-            return { text: t("fallback") };
-          }
-          return { text: t("badPhone") };
+        state.phoneTries = (state.phoneTries || 0) + 1;
+        if (state.phoneTries >= PHONE_MAX_TRIES) {
+          leaveLeadFlow();
+          return { text: t("fallback") };
         }
-        state.lead.phone = rawText.trim(); state.leadStep = "email"; state.emailTries = 0; return { text: t("askEmail") }; } else if (state.leadStep === "email") { state.emailTries = (state.emailTries || 0) + 1; if (state.emailTries < EMAIL_MAX_TRIES) return { text: t("badEmail") }; var leadCopy = { name: state.lead.name, phone: state.lead.phone, email: "" };
-        leaveLeadFlow();
-        return { text: t("booked", { name: leadCopy.name }), lead: leadCopy };
+        return { text: t("badPhone") };
       }
     }
 
@@ -416,6 +566,11 @@
       if (containsAny(text, BUSINESS.faq[i].keywords)) {
         return { text: BUSINESS.faq[i].answer };
       }
+    }
+
+    // Отказ на ВЕЧЕ направена резервация: не започваме нова заявка.
+    if (isCancelReservation(text)) {
+      return { text: t("cancelReservation") };
     }
 
     var wantsBook = hasWord(text, BOOK_WORDS);
@@ -427,12 +582,18 @@
       if (wantsHours) info.push(t("hours") + "\n" + BUSINESS.workingHours);
       if (wantsBook) {
         state.leadStep = "name";
+        var comboPhone = extractPhone(rawText);
+        if (comboPhone) state.lead.phone = comboPhone;
         info.push(t("askName"));
       }
       return { text: info.join("\n\n") };
     }
     if (wantsBook) {
       state.leadStep = "name";
+      // Телефон, даден заедно с желанието за час, се пази за заявката,
+      // вместо съобщението да отиде като общ въпрос към AI.
+      var earlyPhone = extractPhone(rawText);
+      if (earlyPhone) state.lead.phone = earlyPhone;
       return { text: t("askName") };
     }
     if (hasWord(text, HUMAN_WORDS)) {
@@ -541,7 +702,7 @@
             .catch(function () {
               show(t("leadFailed"), true);
               // клиентът може да въведе имейла отново или „пропусни“, без име и телефон пак
-              state.leadStep = "email"; state.lead = { name: r.lead.name, phone: r.lead.phone, email: r.lead.email || "" }; state.emailTries = 0;
+              state.leadStep = "email"; state.lead = { name: r.lead.name, phone: r.lead.phone, email: r.lead.email || "" }; state.emailTries = 0; state.leadSubmitted = false;
             });
         } else show(r.text, inLeadFlow);
       }, 450);
@@ -667,5 +828,5 @@
   }
 
   // За тестове и бъдеща интеграция.
-  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, validEmail: validEmail, isSkipEmail: isSkipEmail, businessContext: businessContext, BUSINESS: BUSINESS, language: LANG, market: market, I18N: I18N, t: t, botRespond: botRespond, _state: state };
+  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, validEmail: validEmail, isSkipEmail: isSkipEmail, extractPhone: extractPhone, isCancel: isCancel, isCancelReservation: isCancelReservation, businessContext: businessContext, BUSINESS: BUSINESS, language: LANG, market: market, I18N: I18N, t: t, botRespond: botRespond, _state: state };
 })();
