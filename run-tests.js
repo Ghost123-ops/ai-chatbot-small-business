@@ -500,8 +500,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // F7) Partners page
   const partners = fs.readFileSync(path.join(__dirname, "partners.html"), "utf8");
-  check("stage2: partners.html states the 15% commission (BG+EN)",
-    partners.indexOf("15% от месечната") !== -1 && partners.indexOf("15% of its monthly fee") !== -1);
+  check("stage2: partners.html states the 30% commission (BG+EN)",
+    partners.indexOf("30% от месечната") !== -1 && partners.indexOf("30% of its monthly fee") !== -1);
   check("stage2: partners.html explains the partner code at enquiry time",
     partners.indexOf("партньорски код") !== -1 && partners.indexOf("partner code") !== -1 &&
     partners.indexOf("pf-code") !== -1 && partners.indexOf("Партньорски код: ") !== -1);

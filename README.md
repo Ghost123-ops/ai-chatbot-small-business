@@ -53,9 +53,9 @@ Standard means ready, prepared answers; AI means a free AI conversation. Both de
 
 ## Partner programme
 
-Recommend Volt AI Chatbot to businesses and earn **15% of the monthly fee**
+Recommend Volt AI Chatbot to businesses and earn **30% of the monthly fee**
 for every client you bring — recurring, for as long as they stay subscribed
-(€29/mo plan → €4.35/mo, €49/mo plan → €7.35/mo). You get a personal partner
+(€29/mo plan → €8.70/mo, €49/mo plan → €14.70/mo). You get a personal partner
 code that is recorded with every enquiry, so your commission is tracked.
 Details and the sign-up form: [Partners page](partners.html) ·
 live: https://ghost123-ops.github.io/ai-chatbot-small-business/partners.html
@@ -163,7 +163,7 @@ no silent demo fallback. Leads without a
 | File | What it is |
 |---|---|
 | `index.html` | Volt AI Chatbot sales/demo page (BG/EN/한국어, SEO meta synced per language) with the chat embedded |
-| `partners.html` | Partner programme page (15% recurring commission) with a sign-up form that posts straight to the owner |
+| `partners.html` | Partner programme page (30% recurring commission) with a sign-up form that posts straight to the owner |
 | `widget.js` | Volt AI Chatbot logic — one file, no libraries, greeting + aiError in 8 languages, lead language/businessId/market, Gemini timeout |
 | `widget.css` | Chat styles, mobile-friendly, accessible |
 | `config.example.json` | Example business data structure |
@@ -210,7 +210,7 @@ Volt AI Chatbot — лек чат за бизнеси на 8 езика (bg, en,
   `businessContext` с данните на бизнеса, а AI отговаря само с тях и не
   измисля цени.
 - **Цени (в евро):** Pilot първо плащане 0 € (първи месец безплатно), после 29 €/месец; Standard първо плащане 128 € (99 € инсталация + 29 € първи месец), после 29 €/месец; AI първо плащане 198 € (149 € инсталация + 49 € първи месец), после 49 €/месец. [Условия / Terms / 이용약관](terms.html).
-- **Партньори:** 15% комисиона от месечната такса за всеки доведен клиент,
+- **Партньори:** 30% комисиона от месечната такса за всеки доведен клиент,
   докато е абониран — подробности и форма за записване:
   [Партньорска страница](partners.html).
 - **Предстои:** истински AI по подразбиране, глас, WhatsApp/Instagram/

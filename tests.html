@@ -244,9 +244,9 @@ window.BUSINESS_CONFIG = {
       calls.some(function (c) { return /\/unanswered$/.test(c.url) && c.body && !!c.body.question; }), JSON.stringify(calls));
     window.fetch = realFetch;
     return realFetch("partners.html").then(function (r) { return r.text(); }).then(function (partners) {
-      check("stage2: partners.html states 15% and the partner code",
-        partners.indexOf("15%") !== -1 && partners.indexOf("партньорски код") !== -1);
-    }, function () { check("stage2: partners.html states 15% and the partner code", false, "fetch failed"); });
+      check("stage2: partners.html states 30% and the partner code",
+        partners.indexOf("30%") !== -1 && partners.indexOf("партньорски код") !== -1);
+    }, function () { check("stage2: partners.html states 30% and the partner code", false, "fetch failed"); });
   }).then(function () {
     /* 8) Round 3 (2026-12-16): real booking button, lead-email endpoint, partner form, honest white label */
     check("round3: bookOnlineBtn + emailSaved exist in all 8 languages, bookOnline has no {url}",
