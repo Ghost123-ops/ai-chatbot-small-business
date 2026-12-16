@@ -17,6 +17,15 @@
  * Без leadEndpoint заявката се пази само в localStorage (демо).
  * Никога не слагайте тайни ключове в браузъра.
  *
+ * ЕТАП 2 (16.12.2026) — нови полета в BUSINESS_CONFIG:
+ *   bookingUrl: "https://cal.com/..." — онлайн резервация (Cal.com/Calendly);
+ *     при намерение за час линкът се предлага в чата; празно = само телефон.
+ *   assistantName / logoText / primaryColor — бяла марка: име на асистента,
+ *     текст-лого и цвят на бизнеса; никъде няма чужда марка или надпис „задвижвано от".
+ *   proactiveText / proactiveDelayMs — проактивна подкана веднъж след
+ *     ~20 сек (0 = изключена). templates/templates.js — пакети по занаят.
+ *   Бутон „Говори с човек" — handoff заявка през същия lead механизъм.
+ *
  * ДВА РЕЖИМА:
  * 1) Демо (за тест на потенциални клиенти): без apiBase — отговори
  *    с ключови думи и FAQ, заявки само в localStorage.
@@ -51,8 +60,17 @@
       { name: "Детско подстригване", price: "10 €" }
     ],
     leadEndpoint: "", // напр. "https://example.com/api/leads" — празно = само localStorage
+    unansweredEndpoint: "", // n8n webhook за неотговорени въпроси — празно = изключено (виж volt-top3-features)
     apiBase: "", // v2: адрес на сървъра, напр. "https://chat.example.com" — празно = демо режим
     businessId: "", // v2: кой бизнес обслужва този widget (идентификатор за частния backend)
+    // Етап 2 (16.12.2026): резервация, бяла марка, проактивна подкана.
+    // ПРИМЕРЕН Cal.com линк за демото — истинският бизнес слага своя
+    // Cal.com/Calendly адрес; празно = само събиране на телефон, както преди.
+    bookingUrl: "https://cal.com/example-volt-demo",
+    assistantName: "", // бяла марка: име на асистента в поздрава; празно = "Volt AI Chatbot"
+    logoText: "", // бяла марка: текст-лого в заглавието на чата; празно = името на бизнеса
+    proactiveText: "", // проактивна подкана: собствен текст; празно = преведеният по подразбиране
+    proactiveDelayMs: 20000, // проактивна подкана след ~20 сек; 0 = изключена
     faq: [
       {
         keywords: ["паркинг", "паркира"],
@@ -76,7 +94,8 @@
   var IS_DEMO_DATA = !USER_CONFIG.name;
   var NEUTRAL_BUSINESS = {
     name: "", tagline: "", greeting: "", phone: "", address: "", workingHours: "",
-    services: [], faq: [], leadEndpoint: "", apiBase: "", businessId: "", primaryColor: ""
+    services: [], faq: [], leadEndpoint: "", unansweredEndpoint: "", apiBase: "", businessId: "", primaryColor: "",
+    bookingUrl: "", assistantName: "", logoText: "", proactiveText: "", proactiveDelayMs: 20000
   };
   var BUSINESS = Object.assign({}, IS_DEMO_DATA ? DEFAULT_BUSINESS : NEUTRAL_BUSINESS, USER_CONFIG);
   if (!IS_DEMO_DATA && window.console && console.warn) {
@@ -229,6 +248,23 @@
     Object.keys(EXTRA_I18N[lang]).forEach(function (k) { I18N[lang][k] = EXTRA_I18N[lang][k]; });
   });
 
+  // Етап 2 (16.12.2026): текстове за онлайн резервация (bookingUrl),
+  // бутона „Говори с човек" (handoff) и проактивната подкана.
+  var STAGE2_I18N = {
+    bg: { bookOnline: "Ако предпочитате, запазете час онлайн веднага тук: {url}", handoffBtn: "🙋 Говори с човек", handoffSent: "Готово! Уведомих собственика в Telegram току-що — човек от екипа ще се свърже с вас възможно най-скоро.[[ Ако е спешно, звъннете на {phone}.]]", handoffFailed: "Не успях да изпратя известието. Моля, опитайте отново[[ или звъннете на {phone}]].", handoffWillNotify: "Добре — щом оставите име и телефон, веднага уведомявам човек от екипа в Telegram.", proactive: "Здравейте! 👋 Мога да помогна с цени, работно време и запазване на час. Натиснете тук, за да започнем.", handoffMessage: "Клиент иска разговор с човек (от чата на сайта)" },
+    en: { bookOnline: "If you prefer, book online right away here: {url}", handoffBtn: "🙋 Talk to a person", handoffSent: "Done! I just notified the owner on Telegram — someone from the team will contact you as soon as possible.[[ If it is urgent, call {phone}.]]", handoffFailed: "I could not send the notification. Please try again[[ or call {phone}]].", handoffWillNotify: "Okay — as soon as you leave your name and phone, I will notify a team member on Telegram right away.", proactive: "Hi there! 👋 I can help with prices, opening hours and booking. Tap here to start.", handoffMessage: "Customer wants to talk to a person (website chat)" },
+    de: { bookOnline: "Wenn Sie möchten, buchen Sie gleich online hier: {url}", handoffBtn: "🙋 Mit einem Menschen sprechen", handoffSent: "Erledigt! Ich habe den Inhaber gerade per Telegram benachrichtigt — jemand aus dem Team meldet sich so bald wie möglich.[[ In dringenden Fällen: {phone}.]]", handoffFailed: "Die Benachrichtigung konnte nicht gesendet werden. Bitte versuchen Sie es erneut[[ oder rufen Sie {phone} an]].", handoffWillNotify: "In Ordnung — sobald Sie Name und Telefonnummer hinterlassen, benachrichtige ich sofort ein Teammitglied per Telegram.", proactive: "Hallo! 👋 Ich helfe mit Preisen, Öffnungszeiten und Terminbuchung. Tippen Sie hier, um zu starten.", handoffMessage: "Kunde möchte mit einem Menschen sprechen (Website-Chat)" },
+    es: { bookOnline: "Si lo prefiere, reserve en línea ahora mismo aquí: {url}", handoffBtn: "🙋 Hablar con una persona", handoffSent: "¡Listo! Acabo de avisar al propietario por Telegram: una persona del equipo se pondrá en contacto lo antes posible.[[ Si es urgente, llame al {phone}.]]", handoffFailed: "No pude enviar el aviso. Inténtelo de nuevo[[ o llame al {phone}]].", handoffWillNotify: "De acuerdo: en cuanto deje su nombre y teléfono, avisaré enseguida a una persona del equipo por Telegram.", proactive: "¡Hola! 👋 Puedo ayudar con precios, horario y reservas. Toque aquí para empezar.", handoffMessage: "El cliente quiere hablar con una persona (chat del sitio)" },
+    fr: { bookOnline: "Si vous préférez, réservez en ligne tout de suite ici : {url}", handoffBtn: "🙋 Parler à une personne", handoffSent: "C'est fait ! Je viens de prévenir le propriétaire sur Telegram — une personne de l'équipe vous contactera dès que possible.[[ En cas d'urgence : {phone}.]]", handoffFailed: "Je n'ai pas pu envoyer la notification. Réessayez[[ ou appelez le {phone}]].", handoffWillNotify: "D'accord — dès que vous laissez votre nom et votre téléphone, je préviens aussitôt une personne de l'équipe sur Telegram.", proactive: "Bonjour ! 👋 Je peux aider avec les prix, les horaires et les rendez-vous. Touchez ici pour commencer.", handoffMessage: "Le client veut parler à une personne (chat du site)" },
+    tr: { bookOnline: "İsterseniz hemen buradan çevrimiçi randevu alın: {url}", handoffBtn: "🙋 Bir insanla konuş", handoffSent: "Tamamdır! Sahibine az önce Telegram'dan bildirdim — ekibimizden biri en kısa sürede sizinle iletişime geçecek.[[ Acilse arayın: {phone}.]]", handoffFailed: "Bildirim gönderilemedi. Lütfen tekrar deneyin[[ veya {phone} numarasını arayın]].", handoffWillNotify: "Tamam — adınızı ve telefonunuzu bırakır bırakmaz ekibimizden birini Telegram üzerinden hemen bilgilendireceğim.", proactive: "Merhaba! 👋 Fiyatlar, çalışma saatleri ve randevu konusunda yardımcı olabilirim. Başlamak için buraya dokunun.", handoffMessage: "Müşteri bir insanla konuşmak istiyor (web sitesi sohbeti)" },
+    ru: { bookOnline: "Если удобно, запишитесь онлайн прямо здесь: {url}", handoffBtn: "🙋 Поговорить с человеком", handoffSent: "Готово! Я только что уведомил владельца в Telegram — человек из команды свяжется с вами как можно скорее.[[ Если срочно, звоните: {phone}.]]", handoffFailed: "Не удалось отправить уведомление. Попробуйте ещё раз[[ или позвоните: {phone}]].", handoffWillNotify: "Хорошо — как только вы оставите имя и телефон, я сразу уведомлю человека из команды в Telegram.", proactive: "Здравствуйте! 👋 Могу помочь с ценами, часами работы и записью. Нажмите здесь, чтобы начать.", handoffMessage: "Клиент хочет поговорить с человеком (чат на сайте)" },
+    ko: { bookOnline: "원하시면 여기서 바로 온라인으로 예약하세요: {url}", handoffBtn: "🙋 담당자와 상담", handoffSent: "완료했습니다! 방금 소유자에게 Telegram으로 알렸습니다 — 담당자가 최대한 빨리 연락드리겠습니다.[[ 급하시면 {phone}(으)로 전화해 주세요.]]", handoffFailed: "알림을 보내지 못했습니다. 다시 시도해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", handoffWillNotify: "알겠습니다 — 이름과 전화번호를 남겨 주시면 바로 담당자에게 Telegram으로 알리겠습니다.", proactive: "안녕하세요! 👋 가격, 영업시간, 예약을 도와드릴 수 있습니다. 시작하려면 여기를 눌러 주세요.", handoffMessage: "고객이 담당자와 상담을 원합니다(웹사이트 채팅)" }
+  };
+  Object.keys(STAGE2_I18N).forEach(function (lang) {
+    if (!I18N[lang]) return;
+    Object.keys(STAGE2_I18N[lang]).forEach(function (k) { I18N[lang][k] = STAGE2_I18N[lang][k]; });
+  });
+
   // Късите думи за отказ („стоп“, „stop“, „спри“, „stopp“) се търсят само
   // като ЦЕЛИ думи/токени — иначе фамилия като „Стопанов“ се приемаше за отказ.
   var SHORT_CANCEL_WORDS = ["стоп", "stop", "спри", "stopp"];
@@ -283,13 +319,33 @@
     return words.length >= 1 && words.length <= 3 ? words.join(" ") : "";
   }
 
+  // Контекст на разговора до тук (за handoff заявката): последните до 6
+  // разменени съобщения от историята към AI, съкратени до 1000 знака.
+  function conversationContext() {
+    var lines = state.history.slice(-6).map(function (h) {
+      return (h.role === "user" ? "Клиент" : "Бот") + ": " + h.content;
+    });
+    return lines.join("\n").slice(0, 1000);
+  }
+
   // Заявката се изпраща ВЕДНАГА щом има валиден телефон (bug: затварянето
   // на чата на въпроса за имейл губеше заявката). Имейлът остава опционален
   // следващ шаг, който НЕ създава втора заявка.
   function submitLeadAfterPhone() {
     var lead = { name: state.lead.name, phone: state.lead.phone, email: "" };
     state.lead = { name: lead.name, phone: lead.phone };
-    state.leadStep = "email"; state.emailTries = 0; state.leadSubmitted = true;
+    state.leadSubmitted = true;
+    // Етап 2: заявка „говори с човек" — същият lead механизъм, но с тип
+    // human-handoff и контекста на разговора; без стъпка за имейл.
+    if (state.handoff) {
+      state.handoff = false;
+      state.leadStep = null;
+      lead.type = "human-handoff";
+      lead.message = t("handoffMessage");
+      lead.context = conversationContext();
+      return { text: t("handoffSent"), lead: lead };
+    }
+    state.leadStep = "email"; state.emailTries = 0;
     return { text: t("booked", { name: lead.name }) + "\n\n" + t("askEmail"), lead: lead };
   }
 
@@ -315,6 +371,7 @@
     vars.name = vars.name || BUSINESS.name;
     vars.phone = vars.phone || BUSINESS.phone;
     vars.address = vars.address || BUSINESS.address;
+    vars.url = vars.url || BUSINESS.bookingUrl || "";
     // [[ ... ]] = незадължителен откъс; изпада, ако бизнесът няма телефон.
     text = text.replace(/\[\[([\s\S]*?)\]\]/g, function (m, inner) { return vars.phone ? inner : ""; });
     return text.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; });
@@ -323,6 +380,11 @@
   // иначе — преведения шаблон на избрания език.
   var GREETING = (window.BUSINESS_CONFIG && window.BUSINESS_CONFIG.greeting)
     ? BUSINESS.greeting : t("greeting");
+  // Бяла марка: ако бизнесът е задал assistantName, то заменя „Volt AI Chatbot"
+  // в поздрава — клиентът вижда само марката на бизнеса.
+  if (BUSINESS.assistantName) {
+    GREETING = GREETING.replace(/Volt AI Chatbot/g, BUSINESS.assistantName);
+  }
 
 
   var state = {
@@ -332,6 +394,8 @@
     lead: {},
     leadSubmitted: false, // заявката вече е изпратена (веднага след телефона)
     phoneTries: 0, emailTries: 0,
+    handoff: false, // етап 2: текущата заявка е „говори с човек"
+    proactiveShown: false, // етап 2: проактивната подкана е показана/затворена
     history: [] // за AI сървъра: [{role:"user"|"assistant", content:"..."}]
   };
 
@@ -445,6 +509,8 @@
   }
 
   function wantsBooking(text) { return hasWord(normalize(text), BOOK_WORDS); }
+  // Етап 2: валиден ли е онлайн адресът за резервация (само http/https).
+  function hasBookingUrl() { return !!BUSINESS.bookingUrl && /^https?:\/\//.test(String(BUSINESS.bookingUrl)); }
   function wantsHuman(text) { return hasWord(normalize(text), HUMAN_WORDS); }
   function wantsHours(text) { return hasWord(normalize(text), HOURS_WORDS); }
 
@@ -453,7 +519,7 @@
     return T.quick.some(function (label) { return normalize(label) === n; });
   }
 
-  function leaveLeadFlow() { state.leadStep = null; state.lead = {}; state.leadSubmitted = false; state.phoneTries = 0; state.emailTries = 0; }
+  function leaveLeadFlow() { state.leadStep = null; state.lead = {}; state.leadSubmitted = false; state.phoneTries = 0; state.emailTries = 0; state.handoff = false; }
 
   // Дали съобщението по време на заявка е вход за стъпката (име/телефон),
   // или клиентът е питал нещо друго / иска да откаже.
@@ -585,6 +651,7 @@
         var comboPhone = extractPhone(rawText);
         if (comboPhone) state.lead.phone = comboPhone;
         info.push(t("askName"));
+        if (hasBookingUrl()) info.push(t("bookOnline"));
       }
       return { text: info.join("\n\n") };
     }
@@ -594,7 +661,9 @@
       // вместо съобщението да отиде като общ въпрос към AI.
       var earlyPhone = extractPhone(rawText);
       if (earlyPhone) state.lead.phone = earlyPhone;
-      return { text: t("askName") };
+      // Етап 2: ако бизнесът има онлайн резервация (Cal.com/Calendly),
+      // предлагаме и директния линк; без bookingUrl — само телефон, както преди.
+      return { text: t("askName") + (hasBookingUrl() ? "\n\n" + t("bookOnline") : "") };
     }
     if (hasWord(text, HUMAN_WORDS)) {
       state.leadStep = "name";
@@ -626,6 +695,27 @@
     return { text: t("fallback") };
   }
 
+  // Неотговорен въпрос: fire-and-forget запис към n8n webhook (ако е зададен
+  // BUSINESS_CONFIG.unansweredEndpoint). Никога не блокира и не чупи чата —
+  // при липса на endpoint или грешка просто не се записва нищо.
+  function logUnanswered(question) {
+    try {
+      if (!BUSINESS.unansweredEndpoint || !window.fetch) return;
+      window.fetch(BUSINESS.unansweredEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: String(question || "").slice(0, 500),
+          businessId: BUSINESS.businessId || "",
+          business: BUSINESS.name || "",
+          language: LANG,
+          market: market(),
+          createdAt: new Date().toISOString()
+        })
+      }).catch(function () {});
+    } catch (e) { /* записът е пожелателен — чатът продължава */ }
+  }
+
   var leadSubmitting = false;
   function saveLead(lead) {
     if (leadSubmitting) return Promise.reject(new Error("duplicate"));
@@ -634,7 +724,10 @@
     leadSubmitting=true;
     var url = BUSINESS.leadEndpoint || (BUSINESS.apiBase ? BUSINESS.apiBase.replace(/\/$/,"")+"/api/lead" : "");
     if (!url || !window.fetch) { leadSubmitting=false; return Promise.reject(new Error("no endpoint")); }
-    var payload = BUSINESS.leadEndpoint ? {name:name,phone:phone,email:email,business:BUSINESS.name,source:"website-chat-widget",language:LANG,businessId:BUSINESS.businessId||"",market:market(),createdAt:new Date().toISOString()} : {name:name,phone:phone,email:email,businessId:BUSINESS.businessId||undefined,message:t("leadMessage"),language:LANG,market:market(),business:BUSINESS.name,businessContext:businessContext()};
+    // Етап 2: тип на заявката ("appointment" по подразбиране или
+    // "human-handoff") и по желание съобщение/контекст (за handoff).
+    var payload = BUSINESS.leadEndpoint ? {name:name,phone:phone,email:email,business:BUSINESS.name,source:"website-chat-widget",language:LANG,businessId:BUSINESS.businessId||"",market:market(),createdAt:new Date().toISOString(),type:lead.type||"appointment",message:lead.message||t("leadMessage")} : {name:name,phone:phone,email:email,businessId:BUSINESS.businessId||undefined,message:lead.message||t("leadMessage"),type:lead.type||"appointment",language:LANG,market:market(),business:BUSINESS.name,businessContext:businessContext()};
+    if (lead.context) payload.context = lead.context;
     return window.fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
       .then(function(r){
         if(!r.ok) throw new Error("http "+r.status);
@@ -684,7 +777,7 @@
   // (име, адрес, услуги в ₩, FAQ) стигат до сървъра, а не само businessId.
   function market() { return BUSINESS.market || ({ bg: "bg", en: "en", de: "de", es: "es", fr: "fr", tr: "tr", ru: "ru", ko: "kr" })[LANG] || LANG; }  function businessContext() {
     var ctx = { language: LANG, businessId: BUSINESS.businessId || "", market: market() };
-    ["name", "tagline", "phone", "address", "workingHours", "services", "faq"].forEach(function(k) {
+    ["name", "tagline", "phone", "address", "workingHours", "services", "faq", "bookingUrl"].forEach(function(k) {
       if (BUSINESS[k] != null) ctx[k] = BUSINESS[k];
     });
     return ctx;
@@ -711,11 +804,19 @@
     if (!BUSINESS.apiBase || !window.fetch || inLeadFlow || isLocalFactQuestion) {
       setTimeout(function () {
         var r = getBotReply(userText);
+        if (r && r.text === t("fallback")) logUnanswered(userText);
         if (r.lead) {
           // "Готово" само след потвърждение от сървъра.
           saveLead(r.lead)
             .then(function () { show(r.text, true); })
             .catch(function () {
+              // Handoff заявка: при неуспех показваме нейното съобщение и
+              // затваряме потока, вместо стъпката за имейл.
+              if (r.lead.type === "human-handoff") {
+                show(t("handoffFailed"), true);
+                state.leadStep = null; state.handoff = false;
+                return;
+              }
               show(t("leadFailed"), true);
               // клиентът може да въведе имейла отново или „пропусни“, без име и телефон пак
               state.leadStep = "email"; state.lead = { name: r.lead.name, phone: r.lead.phone, email: r.lead.email || "" }; state.emailTries = 0; state.leadSubmitted = false;
@@ -743,6 +844,7 @@
       })
       .then(function (data) {
         if (!data || !data.reply) throw new Error("празен отговор");
+        if (data.mode === "fallback") logUnanswered(userText);
         if (timeoutId) clearTimeout(timeoutId); show(data.reply);
       })
       .catch(function () { if (timeoutId) clearTimeout(timeoutId); show(t("aiError"), true); });
@@ -755,8 +857,54 @@
     botRespond(clean);
   }
 
+  // Етап 2: бутон „Говори с човек". Ако в тази сесия вече има изпратена
+  // заявка с име+телефон, известието тръгва ВЕДНАГА през съществуващия
+  // lead механизъм (тип "human-handoff" + контекста на разговора).
+  // Иначе започва краткият поток име → телефон и заявката тръгва щом
+  // телефонът е даден (виж submitLeadAfterPhone). Връща Promise със
+  // статус: "sent" | "failed" | "flow" | "queued".
+  function requestHumanHandoff() {
+    if (state.leadSubmitted && state.lead.name && state.lead.phone) {
+      var lead = {
+        name: state.lead.name, phone: state.lead.phone, email: "",
+        type: "human-handoff", message: t("handoffMessage"), context: conversationContext()
+      };
+      return saveLead(lead).then(
+        function () { addMessage(t("handoffSent"), "bot"); return "sent"; },
+        function () { addMessage(t("handoffFailed"), "bot"); return "failed"; }
+      );
+    }
+    state.handoff = true;
+    if (state.leadStep) {
+      addMessage(t("handoffWillNotify"), "bot");
+      return Promise.resolve("queued");
+    }
+    state.leadStep = "name";
+    addMessage(t("human"), "bot");
+    return Promise.resolve("flow");
+  }
+
+  // Етап 2: проактивна подкана — показва се веднъж, не се повтаря в
+  // същата сесия на браузъра (sessionStorage, ако е наличен).
+  var proactiveEl = null, proactiveTimer = null;
+  function proactiveSeen() {
+    try { return typeof sessionStorage !== "undefined" && sessionStorage.getItem("acwProactiveSeen") === "1"; }
+    catch (e) { return false; }
+  }
+  function markProactiveSeen() {
+    state.proactiveShown = true;
+    try { if (typeof sessionStorage !== "undefined") sessionStorage.setItem("acwProactiveSeen", "1"); } catch (e) { /* без storage — само за тази страница */ }
+  }
+  function hideProactive() { if (proactiveEl) proactiveEl.style.display = "none"; }
+  function maybeShowProactive() {
+    if (state.proactiveShown || state.open || proactiveSeen()) return;
+    markProactiveSeen();
+    if (proactiveEl) proactiveEl.style.display = "block";
+  }
+
   function togglePanel(force) {
     state.open = typeof force === "boolean" ? force : !state.open;
+    if (state.open) { hideProactive(); if (proactiveTimer) { clearTimeout(proactiveTimer); proactiveTimer = null; } markProactiveSeen(); }
     panel.classList.toggle("acw-panel--open", state.open);
     panel.setAttribute("aria-hidden", state.open ? "false" : "true");
     if (launcherEl) launcherEl.setAttribute("aria-expanded", state.open ? "true" : "false");
@@ -784,7 +932,9 @@
 
     var header = el("header", "acw-header");
     var titleWrap = el("div", "acw-header-text");
-    titleWrap.appendChild(el("div", "acw-title", BUSINESS.name));
+    // Бяла марка: заглавието е името на бизнеса или неговото текст-лого.
+    // Никъде в интерфейса няма чужда марка или надпис „задвижвано от".
+    titleWrap.appendChild(el("div", "acw-title", BUSINESS.logoText || BUSINESS.name));
     titleWrap.appendChild(el("div", "acw-subtitle", T.subtitle));
     var closeBtn = el("button", "acw-close", "×");
     closeBtn.type = "button";
@@ -817,9 +967,35 @@
       inputEl.value = "";
     });
 
+    // Етап 2: бутон „Говори с човек" — винаги видим над формата.
+    var handoffBtn = el("button", "acw-handoff", t("handoffBtn"));
+    handoffBtn.type = "button";
+    handoffBtn.addEventListener("click", function () { requestHumanHandoff(); });
+
     panel.appendChild(header);
     panel.appendChild(messagesEl);
+    panel.appendChild(handoffBtn);
     panel.appendChild(form);
+
+    // Етап 2: проактивен балон-подкана (скрит; показва се веднъж след
+    // BUSINESS.proactiveDelayMs, ако чатът още не е отворен).
+    proactiveEl = el("div", "acw-proactive");
+    proactiveEl.style.display = "none";
+    var proactiveTextEl = el("span", "acw-proactive-text", BUSINESS.proactiveText || t("proactive"));
+    var proactiveClose = el("button", "acw-proactive-close", "×");
+    proactiveClose.type = "button";
+    proactiveClose.setAttribute("aria-label", T.closeChat);
+    proactiveClose.addEventListener("click", function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      markProactiveSeen(); hideProactive();
+    });
+    proactiveEl.appendChild(proactiveTextEl);
+    proactiveEl.appendChild(proactiveClose);
+    proactiveEl.addEventListener("click", function () { hideProactive(); togglePanel(true); });
+    var proactiveDelay = BUSINESS.proactiveDelayMs;
+    if (typeof proactiveDelay === "number" && proactiveDelay > 0) {
+      proactiveTimer = setTimeout(maybeShowProactive, proactiveDelay);
+    }
 
     var launcher = el("button", "acw-launcher", T.launcher);
     launcherEl = launcher;
@@ -833,6 +1009,7 @@
     });
 
     root.appendChild(panel);
+    root.appendChild(proactiveEl);
     root.appendChild(launcher);
     document.body.appendChild(root);
   }
@@ -844,5 +1021,5 @@
   }
 
   // За тестове и бъдеща интеграция.
-  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, validEmail: validEmail, isSkipEmail: isSkipEmail, extractPhone: extractPhone, isCancel: isCancel, isCancelReservation: isCancelReservation, businessContext: businessContext, BUSINESS: BUSINESS, language: LANG, market: market, I18N: I18N, t: t, botRespond: botRespond, _state: state };
+  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, validEmail: validEmail, isSkipEmail: isSkipEmail, extractPhone: extractPhone, isCancel: isCancel, isCancelReservation: isCancelReservation, businessContext: businessContext, BUSINESS: BUSINESS, language: LANG, market: market, I18N: I18N, t: t, botRespond: botRespond, requestHumanHandoff: requestHumanHandoff, maybeShowProactive: maybeShowProactive, conversationContext: conversationContext, hasBookingUrl: hasBookingUrl, _state: state };
 })();

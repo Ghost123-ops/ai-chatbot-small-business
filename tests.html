@@ -216,7 +216,38 @@ window.BUSINESS_CONFIG = {
   W.BUSINESS.services = [];
   W.BUSINESS.workingHours = "";
   W._state.leadStep = null; W._state.lead = {};
-  finish();
+  /* 7) Stage 2 (2026-12-16): booking link, handoff, proactive, unanswered log, partners */
+  check("stage2: handoff button and proactive bubble exist in the DOM",
+    !!document.querySelector(".acw-handoff") && !!document.querySelector(".acw-proactive"));
+  W.BUSINESS.bookingUrl = "https://cal.com/example-test";
+  W._state.leadStep = null; W._state.lead = {};
+  var rBookLink = W.getBotReply("예약하기");
+  check("stage2: booking intent offers the bookingUrl link",
+    W._state.leadStep === "name" && rBookLink.text.indexOf("https://cal.com/example-test") !== -1, rBookLink.text);
+  W.BUSINESS.bookingUrl = "";
+  W._state.leadStep = null; W._state.lead = {}; W._state.handoff = false;
+  W.requestHumanHandoff();
+  check("stage2: handoff button starts the name/phone flow",
+    W._state.leadStep === "name" && W._state.handoff === true);
+  W.getBotReply("홍길동");
+  var rHand = W.getBotReply("+82 10-1234-5678");
+  check("stage2: handoff lead has type human-handoff and confirmation text",
+    !!rHand.lead && rHand.lead.type === "human-handoff" && rHand.text === W.t("handoffSent"), JSON.stringify(rHand.lead));
+  W._state.leadStep = null; W._state.lead = {};
+  // Unanswered logging: local fallback is POSTed to unansweredEndpoint.
+  W.BUSINESS.unansweredEndpoint = "https://example.test/unanswered";
+  W.BUSINESS.apiBase = ""; W.BUSINESS.leadEndpoint = "";
+  calls = []; stubFetch(function () { return okJson({}); });
+  W.botRespond("아무말이나알수없는질문입니다");
+  return new Promise(function (r) { setTimeout(r, 700); }).then(function () {
+    check("stage2: local fallback is logged to unansweredEndpoint",
+      calls.some(function (c) { return /\/unanswered$/.test(c.url) && c.body && !!c.body.question; }), JSON.stringify(calls));
+    window.fetch = realFetch;
+    return realFetch("partners.html").then(function (r) { return r.text(); }).then(function (partners) {
+      check("stage2: partners.html states 15% and the partner code",
+        partners.indexOf("15%") !== -1 && partners.indexOf("партньорски код") !== -1);
+    }, function () { check("stage2: partners.html states 15% and the partner code", false, "fetch failed"); });
+  }).then(function () { finish(); });
   }).catch(function (err) {
     check("test run completed without exception", false, String(err && err.message || err));
     finish();

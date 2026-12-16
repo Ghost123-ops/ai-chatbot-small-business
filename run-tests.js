@@ -323,6 +323,189 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   check("leadEndpoint webhook {ok:false} rejects (fix 1d)", !(await saveLeadOutcome({ ok: false })));
   W.BUSINESS.leadEndpoint = ""; W.BUSINESS.apiBase = "https://example.test";
 
+  /* ===== Part F: stage 2 (2026-12-16) — booking link, handoff, proactive, white label, templates, unanswered log, partners ===== */
+  function findByClass(node, cls) {
+    if (!node) return null;
+    if (node.className === cls) return node;
+    const kids = node.children || [];
+    for (let i = 0; i < kids.length; i++) { const f = findByClass(kids[i], cls); if (f) return f; }
+    return null;
+  }
+
+  // F1) Unanswered logging (stage-1 patch applied): local fallback path
+  const widgetSrc = fs.readFileSync(path.join(__dirname, "widget.js"), "utf8");
+  check("stage2: unanswered patch is in widget.js (logUnanswered + unansweredEndpoint)",
+    widgetSrc.indexOf("logUnanswered") !== -1 && widgetSrc.indexOf("unansweredEndpoint") !== -1);
+  check("stage2: widget.js has no foreign brand mark", widgetSrc.indexOf("Powered by") === -1);
+  const s4 = loadWidget({
+    name: "Test Business", phone: "+359 88 123 4567", language: "bg",
+    businessId: "test-business", unansweredEndpoint: "https://example.test/unanswered",
+    services: [], faq: [],
+  });
+  const W4 = s4.window.AIChatWidget;
+  let unCalls = [];
+  s4.window.fetch = function (url, opts) {
+    unCalls.push({ url: String(url), body: opts && opts.body ? JSON.parse(opts.body) : null });
+    return okJson({});
+  };
+  W4.botRespond("какъв е смисълът на живота изобщо");
+  await sleep(700);
+  check("stage2: local fallback is logged to unansweredEndpoint",
+    unCalls.length === 1 && /\/unanswered$/.test(unCalls[0].url) &&
+    unCalls[0].body.question === "какъв е смисълът на живота изобщо" && unCalls[0].body.language === "bg",
+    JSON.stringify(unCalls));
+  // F1b) server fallback mode is logged too
+  const s5 = loadWidget({
+    name: "Test Business", phone: "+359 88 123 4567", language: "bg",
+    businessId: "test-business", apiBase: "https://example.test",
+    unansweredEndpoint: "https://example.test/unanswered", services: [], faq: [],
+  });
+  const W5 = s5.window.AIChatWidget;
+  let unCalls5 = [];
+  s5.window.fetch = function (url) {
+    unCalls5.push(String(url));
+    return /\/api\/chat$/.test(String(url)) ? okJson({ reply: "Не зная.", mode: "fallback" }) : okJson({});
+  };
+  W5.botRespond("разкажи ми нещо интересно за космоса");
+  await sleep(300);
+  check("stage2: server mode=fallback is logged to unansweredEndpoint",
+    unCalls5.filter((u) => /\/unanswered$/.test(u)).length === 1, JSON.stringify(unCalls5));
+  // F1c) no endpoint -> no call, no crash
+  const s5b = loadWidget({ name: "Test Business", phone: "+359 88 123 4567", language: "bg", services: [], faq: [] });
+  const W5b = s5b.window.AIChatWidget;
+  let unCalls5b = 0;
+  s5b.window.fetch = function () { unCalls5b++; return okJson({}); };
+  W5b.botRespond("какъв е смисълът на живота изобщо");
+  await sleep(700);
+  check("stage2: without unansweredEndpoint nothing is sent", unCalls5b === 0, String(unCalls5b));
+
+  // F2) Booking link inside the chat
+  const s6 = loadWidget({
+    name: "Test Business", phone: "+359 88 123 4567", language: "bg",
+    businessId: "test-business", bookingUrl: "https://cal.com/example-test",
+    services: [{ name: "Мъжко подстригване", price: "13 €" }], faq: [],
+  });
+  const W6 = s6.window.AIChatWidget;
+  W6._state.leadStep = null; W6._state.lead = {};
+  const rBookLink = W6.getBotReply("запази час");
+  check("stage2: booking intent offers the bookingUrl link",
+    W6._state.leadStep === "name" && rBookLink.text.indexOf("https://cal.com/example-test") !== -1, rBookLink.text);
+  check("stage2: businessContext carries bookingUrl", W6.businessContext().bookingUrl === "https://cal.com/example-test");
+  W2._state.leadStep = null; W2._state.lead = {};
+  const rBookNoLink = W2.getBotReply("запази час");
+  check("stage2: without bookingUrl the flow is unchanged (phone only)",
+    W2._state.leadStep === "name" && rBookNoLink.text.indexOf("cal.com") === -1 && rBookNoLink.text.indexOf("http") === -1, rBookNoLink.text);
+
+  // F3) Human handoff — flow path (name -> phone -> typed lead)
+  W6._state.leadStep = null; W6._state.lead = {}; W6._state.handoff = false; W6._state.history = [];
+  const hStatus = await W6.requestHumanHandoff();
+  check("stage2: handoff button starts the name/phone flow",
+    hStatus === "flow" && W6._state.leadStep === "name" && W6._state.handoff === true, hStatus);
+  W6.getBotReply("Иван Петров");
+  const rHand = W6.getBotReply("0888123456");
+  check("stage2: handoff lead has type human-handoff, message and confirmation text",
+    !!rHand.lead && rHand.lead.type === "human-handoff" &&
+    rHand.lead.message === W6.t("handoffMessage") && rHand.text === W6.t("handoffSent") &&
+    W6._state.leadStep === null, JSON.stringify(rHand.lead));
+  // F3b) Human handoff — immediate path when a lead was already submitted
+  const s7 = loadWidget({
+    name: "Test Business", phone: "+359 88 123 4567", language: "bg",
+    businessId: "test-business", leadEndpoint: "https://example.test/webhook", services: [], faq: [],
+  });
+  const W7 = s7.window.AIChatWidget;
+  let handCalls = [];
+  s7.window.fetch = function (url, opts) {
+    handCalls.push({ url: String(url), body: opts && opts.body ? JSON.parse(opts.body) : null });
+    return okJson({});
+  };
+  W7.getBotReply("запази час");
+  W7.getBotReply("Георги Димитров");
+  W7.getBotReply("0888123456"); // lead submitted -> state keeps name+phone at the email step
+  // botRespond пази историята на свободните съобщения; симулираме я тук:
+  W7._state.history.push({ role: "user", content: "Искам да питам за групова резервация" });
+  W7._state.history.push({ role: "assistant", content: "Разбира се, кажете за колко души." });
+  const hStatus2 = await W7.requestHumanHandoff();
+  check("stage2: handoff with an existing lead sends immediately via the lead mechanism",
+    hStatus2 === "sent" && handCalls.length === 1 && handCalls[0].body.type === "human-handoff" &&
+    handCalls[0].body.name === "Георги Димитров" &&
+    typeof handCalls[0].body.context === "string" && handCalls[0].body.context.indexOf("групова резервация") !== -1,
+    JSON.stringify(handCalls));
+
+  // F4) Proactive prompt — once, after the delay, not when the chat is open
+  const s8 = loadWidget({
+    name: "Test Business", phone: "+359 88 123 4567", language: "bg",
+    proactiveDelayMs: 40, services: [], faq: [],
+  });
+  const proactiveEl8 = findByClass(s8.document.body, "acw-proactive");
+  check("stage2: proactive bubble exists with the localised text",
+    !!proactiveEl8 && proactiveEl8.textContent.indexOf(s8.window.AIChatWidget.t("proactive")) !== -1);
+  await sleep(200);
+  check("stage2: proactive bubble shows after the delay", !!proactiveEl8 && proactiveEl8.style.display === "block",
+    proactiveEl8 && proactiveEl8.style.display);
+  const s9 = loadWidget({
+    name: "Test Business", phone: "+359 88 123 4567", language: "bg",
+    proactiveDelayMs: 0, services: [], faq: [],
+  });
+  await sleep(120);
+  const proactiveEl9 = findByClass(s9.document.body, "acw-proactive");
+  check("stage2: proactiveDelayMs 0 disables the bubble", !!proactiveEl9 && proactiveEl9.style.display !== "block");
+  const s10 = loadWidget({
+    name: "Test Business", phone: "+359 88 123 4567", language: "bg",
+    proactiveDelayMs: 60000, services: [], faq: [],
+  });
+  const launcher10 = findByClass(s10.document.body, "acw-launcher");
+  if (launcher10) launcher10.click(); // open the chat
+  s10.window.AIChatWidget.maybeShowProactive();
+  const proactiveEl10 = findByClass(s10.document.body, "acw-proactive");
+  check("stage2: proactive bubble does not show when the chat is open",
+    !!proactiveEl10 && proactiveEl10.style.display !== "block");
+
+  // F5) White label — logoText in the header, assistantName in the greeting
+  const s11 = loadWidget({
+    name: "Салон Тест", phone: "+359 88 123 4567", language: "bg",
+    logoText: "Салон Тест ✨", assistantName: "Асистент на Салон Тест", services: [], faq: [],
+  });
+  const titleEl = findByClass(s11.document.body, "acw-title");
+  check("stage2: header shows the business logoText", !!titleEl && titleEl.textContent === "Салон Тест ✨",
+    titleEl && titleEl.textContent);
+  const launcher11 = findByClass(s11.document.body, "acw-launcher");
+  if (launcher11) launcher11.click();
+  check("stage2: greeting uses assistantName instead of the Volt name",
+    s11.document.body.textContent.indexOf("Асистент на Салон Тест") !== -1 &&
+    s11.document.body.textContent.indexOf("Аз съм Volt AI Chatbot") === -1);
+
+  // F6) Trade templates library
+  const tplSandbox = { window: {} };
+  vm.createContext(tplSandbox);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "templates", "templates.js"), "utf8"), tplSandbox);
+  const TPL = tplSandbox.window.VOLT_TEMPLATES;
+  check("stage2: templates library has 4 trades", !!TPL && ["barber", "restaurant", "dentist", "beauty"].every((k) => !!TPL[k]));
+  check("stage2: every template has bg+en with services, faq, hours and an example bookingUrl",
+    ["barber", "restaurant", "dentist", "beauty"].every((k) =>
+      ["bg", "en"].every((l) => {
+        const c = TPL[k][l];
+        return c && c.services.length >= 3 && c.faq.length >= 2 && !!c.workingHours &&
+          /^https:\/\/cal\.com\/example-/.test(c.bookingUrl || "");
+      })));
+  const s12 = loadWidget(Object.assign({ language: "bg" }, TPL.dentist.bg));
+  const W12 = s12.window.AIChatWidget;
+  const rDent = W12.getBotReply("колко струва преглед");
+  check("stage2: dentist template answers prices in the chat",
+    rDent.text.indexOf("Преглед") !== -1 && rDent.text.indexOf("30 €") !== -1, rDent.text);
+  check("stage2: index.html loads templates and switches demo by ?trade=",
+    index.indexOf("templates/templates.js") !== -1 && index.indexOf('params.get("trade")') !== -1);
+  check("stage2: index.html offers free white label at pricing",
+    index.indexOf("Бяла марка безплатно") !== -1);
+
+  // F7) Partners page
+  const partners = fs.readFileSync(path.join(__dirname, "partners.html"), "utf8");
+  check("stage2: partners.html states the 15% commission (BG+EN)",
+    partners.indexOf("15% от месечната") !== -1 && partners.indexOf("15% of its monthly fee") !== -1);
+  check("stage2: partners.html explains the partner code at enquiry time",
+    partners.indexOf("партньорски код") !== -1 && partners.indexOf("partner code") !== -1 &&
+    partners.indexOf("pf-code") !== -1 && partners.indexOf("Партньорски код: ") !== -1);
+  check("stage2: index.html footer links to partners.html", index.indexOf('href="partners.html"') !== -1);
+
   const failed = results.filter((r) => !r.ok);
   console.log("\n" + results.length + " checks, " + failed.length + " failed");
   process.exit(failed.length ? 1 : 0);
