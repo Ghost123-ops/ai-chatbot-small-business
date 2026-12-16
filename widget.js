@@ -26,6 +26,14 @@
  *     ~20 сек (0 = изключена). templates/templates.js — пакети по занаят.
  *   Бутон „Говори с човек" — handoff заявка през същия lead механизъм.
  *
+ * КРЪГ 3 (16.12.2026) — поправки от външен одит:
+ *   bookingUrl вече се показва като истински кликаем бутон
+ *     „📅 Запази час онлайн" (нов таб) под съобщението, не като текст с адрес.
+ *   leadEmailEndpoint: "https://.../webhook/chatbot-lead-email" — когато
+ *     клиентът даде имейл СЛЕД вече изпратената заявка, имейлът се праща
+ *     с отделен fire-and-forget POST към този адрес (без втора заявка);
+ *     празно = имейлът само се отбелязва локално, както преди.
+ *
  * ДВА РЕЖИМА:
  * 1) Демо (за тест на потенциални клиенти): без apiBase — отговори
  *    с ключови думи и FAQ, заявки само в localStorage.
@@ -60,6 +68,7 @@
       { name: "Детско подстригване", price: "10 €" }
     ],
     leadEndpoint: "", // напр. "https://example.com/api/leads" — празно = само localStorage
+    leadEmailEndpoint: "", // кръг 3: n8n webhook за имейл след заявката — празно = имейлът само се отбелязва
     unansweredEndpoint: "", // n8n webhook за неотговорени въпроси — празно = изключено (виж volt-top3-features)
     apiBase: "", // v2: адрес на сървъра, напр. "https://chat.example.com" — празно = демо режим
     businessId: "", // v2: кой бизнес обслужва този widget (идентификатор за частния backend)
@@ -94,7 +103,7 @@
   var IS_DEMO_DATA = !USER_CONFIG.name;
   var NEUTRAL_BUSINESS = {
     name: "", tagline: "", greeting: "", phone: "", address: "", workingHours: "",
-    services: [], faq: [], leadEndpoint: "", unansweredEndpoint: "", apiBase: "", businessId: "", primaryColor: "",
+    services: [], faq: [], leadEndpoint: "", leadEmailEndpoint: "", unansweredEndpoint: "", apiBase: "", businessId: "", primaryColor: "",
     bookingUrl: "", assistantName: "", logoText: "", proactiveText: "", proactiveDelayMs: 20000
   };
   var BUSINESS = Object.assign({}, IS_DEMO_DATA ? DEFAULT_BUSINESS : NEUTRAL_BUSINESS, USER_CONFIG);
@@ -234,14 +243,14 @@
   // отбелязан имейл след вече изпратена заявка, пропускане на имейла след
   // изпращане. В отделен блок, за да не се пипат големите редове по-горе.
   var EXTRA_I18N = {
-    bg: { cancelReservation: "Разбирам — отказ на вече направена резервация не става през чата. Моля, обадете се на бизнеса[[ на {phone}]], за да откажете часа си.", emailNoted: "Благодаря! Отбелязах имейла ви {email}. Заявката ви вече е записана и ще ви се обадим на посочения телефон, за да потвърдим часа.", emailSkipOk: "Добре — без потвърждение по имейл. Заявката ви вече е записана; ще ви се обадим на посочения телефон, за да потвърдим часа." },
-    en: { cancelReservation: "I understand — cancelling an existing reservation cannot be done through this chat. Please call the business[[ at {phone}]] to cancel your appointment.", emailNoted: "Thank you! I noted your email {email}. Your request is already saved and we will call you to confirm the appointment.", emailSkipOk: "Okay — no email confirmation. Your request is already saved; we will call you to confirm the appointment." },
-    de: { cancelReservation: "Verstanden — eine bestehende Reservierung kann nicht über diesen Chat storniert werden. Bitte rufen Sie das Unternehmen[[ unter {phone}]] an, um Ihren Termin abzusagen.", emailNoted: "Danke! Ich habe Ihre E-Mail {email} notiert. Ihre Anfrage ist bereits gespeichert; wir rufen Sie zur Bestätigung an.", emailSkipOk: "In Ordnung — keine E-Mail-Bestätigung. Ihre Anfrage ist bereits gespeichert; wir rufen Sie zur Bestätigung an." },
-    es: { cancelReservation: "Entiendo: cancelar una reserva existente no se puede hacer desde este chat. Llame al negocio[[ al {phone}]] para cancelar su cita.", emailNoted: "¡Gracias! He anotado su email {email}. Su solicitud ya está guardada y le llamaremos para confirmar la cita.", emailSkipOk: "De acuerdo: sin confirmación por email. Su solicitud ya está guardada; le llamaremos para confirmar la cita." },
-    fr: { cancelReservation: "Je comprends — l'annulation d'une réservation existante ne peut pas se faire via ce chat. Veuillez appeler l'entreprise[[ au {phone}]] pour annuler votre rendez-vous.", emailNoted: "Merci ! J'ai noté votre e-mail {email}. Votre demande est déjà enregistrée et nous vous appellerons pour confirmer le rendez-vous.", emailSkipOk: "D'accord — pas de confirmation par e-mail. Votre demande est déjà enregistrée ; nous vous appellerons pour confirmer le rendez-vous." },
-    tr: { cancelReservation: "Anlıyorum — mevcut bir rezervasyon bu sohbet üzerinden iptal edilemez. Randevunuzu iptal etmek için lütfen işletmeyi[[ {phone} numarasından]] arayın.", emailNoted: "Teşekkürler! E-postanızı ({email}) not aldım. Talebiniz zaten kaydedildi; randevuyu onaylamak için sizi arayacağız.", emailSkipOk: "Tamam — e-posta onayı yok. Talebiniz zaten kaydedildi; randevuyu onaylamak için sizi arayacağız." },
-    ru: { cancelReservation: "Понимаю — отменить существующую запись через этот чат нельзя. Пожалуйста, позвоните в бизнес[[ по телефону {phone}]], чтобы отменить запись.", emailNoted: "Спасибо! Я отметил ваш email {email}. Ваша заявка уже сохранена, и мы позвоним для подтверждения.", emailSkipOk: "Хорошо — без подтверждения по почте. Ваша заявка уже сохранена; мы позвоним для подтверждения." },
-    ko: { cancelReservation: "이해합니다 — 기존 예약 취소는 이 채팅으로 할 수 없습니다. 예약을 취소하시려면 사업장[[ {phone}]](으)로 전화해 주세요.", emailNoted: "감사합니다! 이메일 {email}(을)를 기록했습니다. 요청은 이미 저장되었으며, 예약 확인을 위해 전화드리겠습니다.", emailSkipOk: "알겠습니다 — 이메일 확인은 보내지 않습니다. 요청은 이미 저장되었으며, 예약 확인을 위해 전화드리겠습니다." }
+    bg: { cancelReservation: "Разбирам — отказ на вече направена резервация не става през чата. Моля, обадете се на бизнеса[[ на {phone}]], за да откажете часа си.", emailNoted: "Благодаря! Отбелязах имейла ви {email}. Заявката ви вече е записана и ще ви се обадим на посочения телефон, за да потвърдим часа.", emailSaved: "Благодаря! Записах имейла ви {email} към заявката. Ще ви се обадим на посочения телефон, за да потвърдим часа.", emailSkipOk: "Добре — без потвърждение по имейл. Заявката ви вече е записана; ще ви се обадим на посочения телефон, за да потвърдим часа." },
+    en: { cancelReservation: "I understand — cancelling an existing reservation cannot be done through this chat. Please call the business[[ at {phone}]] to cancel your appointment.", emailNoted: "Thank you! I noted your email {email}. Your request is already saved and we will call you to confirm the appointment.", emailSaved: "Thank you! I saved your email {email} to your request. We will call you to confirm the appointment.", emailSkipOk: "Okay — no email confirmation. Your request is already saved; we will call you to confirm the appointment." },
+    de: { cancelReservation: "Verstanden — eine bestehende Reservierung kann nicht über diesen Chat storniert werden. Bitte rufen Sie das Unternehmen[[ unter {phone}]] an, um Ihren Termin abzusagen.", emailNoted: "Danke! Ich habe Ihre E-Mail {email} notiert. Ihre Anfrage ist bereits gespeichert; wir rufen Sie zur Bestätigung an.", emailSaved: "Danke! Ich habe Ihre E-Mail {email} zu Ihrer Anfrage gespeichert. Wir rufen Sie zur Bestätigung an.", emailSkipOk: "In Ordnung — keine E-Mail-Bestätigung. Ihre Anfrage ist bereits gespeichert; wir rufen Sie zur Bestätigung an." },
+    es: { cancelReservation: "Entiendo: cancelar una reserva existente no se puede hacer desde este chat. Llame al negocio[[ al {phone}]] para cancelar su cita.", emailNoted: "¡Gracias! He anotado su email {email}. Su solicitud ya está guardada y le llamaremos para confirmar la cita.", emailSaved: "¡Gracias! Guardé su email {email} en su solicitud. Le llamaremos para confirmar la cita.", emailSkipOk: "De acuerdo: sin confirmación por email. Su solicitud ya está guardada; le llamaremos para confirmar la cita." },
+    fr: { cancelReservation: "Je comprends — l'annulation d'une réservation existante ne peut pas se faire via ce chat. Veuillez appeler l'entreprise[[ au {phone}]] pour annuler votre rendez-vous.", emailNoted: "Merci ! J'ai noté votre e-mail {email}. Votre demande est déjà enregistrée et nous vous appellerons pour confirmer le rendez-vous.", emailSaved: "Merci ! J'ai enregistré votre e-mail {email} dans votre demande. Nous vous appellerons pour confirmer le rendez-vous.", emailSkipOk: "D'accord — pas de confirmation par e-mail. Votre demande est déjà enregistrée ; nous vous appellerons pour confirmer le rendez-vous." },
+    tr: { cancelReservation: "Anlıyorum — mevcut bir rezervasyon bu sohbet üzerinden iptal edilemez. Randevunuzu iptal etmek için lütfen işletmeyi[[ {phone} numarasından]] arayın.", emailNoted: "Teşekkürler! E-postanızı ({email}) not aldım. Talebiniz zaten kaydedildi; randevuyu onaylamak için sizi arayacağız.", emailSaved: "Teşekkürler! E-postanızı ({email}) talebinize kaydettim. Randevuyu onaylamak için sizi arayacağız.", emailSkipOk: "Tamam — e-posta onayı yok. Talebiniz zaten kaydedildi; randevuyu onaylamak için sizi arayacağız." },
+    ru: { cancelReservation: "Понимаю — отменить существующую запись через этот чат нельзя. Пожалуйста, позвоните в бизнес[[ по телефону {phone}]], чтобы отменить запись.", emailNoted: "Спасибо! Я отметил ваш email {email}. Ваша заявка уже сохранена, и мы позвоним для подтверждения.", emailSaved: "Спасибо! Я сохранил ваш email {email} в вашей заявке. Мы позвоним для подтверждения.", emailSkipOk: "Хорошо — без подтверждения по почте. Ваша заявка уже сохранена; мы позвоним для подтверждения." },
+    ko: { cancelReservation: "이해합니다 — 기존 예약 취소는 이 채팅으로 할 수 없습니다. 예약을 취소하시려면 사업장[[ {phone}]](으)로 전화해 주세요.", emailNoted: "감사합니다! 이메일 {email}(을)를 기록했습니다. 요청은 이미 저장되었으며, 예약 확인을 위해 전화드리겠습니다.", emailSaved: "감사합니다! 이메일 {email}(을)를 요청에 저장했습니다. 예약 확인을 위해 전화드리겠습니다.", emailSkipOk: "알겠습니다 — 이메일 확인은 보내지 않습니다. 요청은 이미 저장되었으며, 예약 확인을 위해 전화드리겠습니다." }
   };
   Object.keys(EXTRA_I18N).forEach(function (lang) {
     if (!I18N[lang]) return;
@@ -251,14 +260,14 @@
   // Етап 2 (16.12.2026): текстове за онлайн резервация (bookingUrl),
   // бутона „Говори с човек" (handoff) и проактивната подкана.
   var STAGE2_I18N = {
-    bg: { bookOnline: "Ако предпочитате, запазете час онлайн веднага тук: {url}", handoffBtn: "🙋 Говори с човек", handoffSent: "Готово! Уведомих собственика в Telegram току-що — човек от екипа ще се свърже с вас възможно най-скоро.[[ Ако е спешно, звъннете на {phone}.]]", handoffFailed: "Не успях да изпратя известието. Моля, опитайте отново[[ или звъннете на {phone}]].", handoffWillNotify: "Добре — щом оставите име и телефон, веднага уведомявам човек от екипа в Telegram.", proactive: "Здравейте! 👋 Мога да помогна с цени, работно време и запазване на час. Натиснете тук, за да започнем.", handoffMessage: "Клиент иска разговор с човек (от чата на сайта)" },
-    en: { bookOnline: "If you prefer, book online right away here: {url}", handoffBtn: "🙋 Talk to a person", handoffSent: "Done! I just notified the owner on Telegram — someone from the team will contact you as soon as possible.[[ If it is urgent, call {phone}.]]", handoffFailed: "I could not send the notification. Please try again[[ or call {phone}]].", handoffWillNotify: "Okay — as soon as you leave your name and phone, I will notify a team member on Telegram right away.", proactive: "Hi there! 👋 I can help with prices, opening hours and booking. Tap here to start.", handoffMessage: "Customer wants to talk to a person (website chat)" },
-    de: { bookOnline: "Wenn Sie möchten, buchen Sie gleich online hier: {url}", handoffBtn: "🙋 Mit einem Menschen sprechen", handoffSent: "Erledigt! Ich habe den Inhaber gerade per Telegram benachrichtigt — jemand aus dem Team meldet sich so bald wie möglich.[[ In dringenden Fällen: {phone}.]]", handoffFailed: "Die Benachrichtigung konnte nicht gesendet werden. Bitte versuchen Sie es erneut[[ oder rufen Sie {phone} an]].", handoffWillNotify: "In Ordnung — sobald Sie Name und Telefonnummer hinterlassen, benachrichtige ich sofort ein Teammitglied per Telegram.", proactive: "Hallo! 👋 Ich helfe mit Preisen, Öffnungszeiten und Terminbuchung. Tippen Sie hier, um zu starten.", handoffMessage: "Kunde möchte mit einem Menschen sprechen (Website-Chat)" },
-    es: { bookOnline: "Si lo prefiere, reserve en línea ahora mismo aquí: {url}", handoffBtn: "🙋 Hablar con una persona", handoffSent: "¡Listo! Acabo de avisar al propietario por Telegram: una persona del equipo se pondrá en contacto lo antes posible.[[ Si es urgente, llame al {phone}.]]", handoffFailed: "No pude enviar el aviso. Inténtelo de nuevo[[ o llame al {phone}]].", handoffWillNotify: "De acuerdo: en cuanto deje su nombre y teléfono, avisaré enseguida a una persona del equipo por Telegram.", proactive: "¡Hola! 👋 Puedo ayudar con precios, horario y reservas. Toque aquí para empezar.", handoffMessage: "El cliente quiere hablar con una persona (chat del sitio)" },
-    fr: { bookOnline: "Si vous préférez, réservez en ligne tout de suite ici : {url}", handoffBtn: "🙋 Parler à une personne", handoffSent: "C'est fait ! Je viens de prévenir le propriétaire sur Telegram — une personne de l'équipe vous contactera dès que possible.[[ En cas d'urgence : {phone}.]]", handoffFailed: "Je n'ai pas pu envoyer la notification. Réessayez[[ ou appelez le {phone}]].", handoffWillNotify: "D'accord — dès que vous laissez votre nom et votre téléphone, je préviens aussitôt une personne de l'équipe sur Telegram.", proactive: "Bonjour ! 👋 Je peux aider avec les prix, les horaires et les rendez-vous. Touchez ici pour commencer.", handoffMessage: "Le client veut parler à une personne (chat du site)" },
-    tr: { bookOnline: "İsterseniz hemen buradan çevrimiçi randevu alın: {url}", handoffBtn: "🙋 Bir insanla konuş", handoffSent: "Tamamdır! Sahibine az önce Telegram'dan bildirdim — ekibimizden biri en kısa sürede sizinle iletişime geçecek.[[ Acilse arayın: {phone}.]]", handoffFailed: "Bildirim gönderilemedi. Lütfen tekrar deneyin[[ veya {phone} numarasını arayın]].", handoffWillNotify: "Tamam — adınızı ve telefonunuzu bırakır bırakmaz ekibimizden birini Telegram üzerinden hemen bilgilendireceğim.", proactive: "Merhaba! 👋 Fiyatlar, çalışma saatleri ve randevu konusunda yardımcı olabilirim. Başlamak için buraya dokunun.", handoffMessage: "Müşteri bir insanla konuşmak istiyor (web sitesi sohbeti)" },
-    ru: { bookOnline: "Если удобно, запишитесь онлайн прямо здесь: {url}", handoffBtn: "🙋 Поговорить с человеком", handoffSent: "Готово! Я только что уведомил владельца в Telegram — человек из команды свяжется с вами как можно скорее.[[ Если срочно, звоните: {phone}.]]", handoffFailed: "Не удалось отправить уведомление. Попробуйте ещё раз[[ или позвоните: {phone}]].", handoffWillNotify: "Хорошо — как только вы оставите имя и телефон, я сразу уведомлю человека из команды в Telegram.", proactive: "Здравствуйте! 👋 Могу помочь с ценами, часами работы и записью. Нажмите здесь, чтобы начать.", handoffMessage: "Клиент хочет поговорить с человеком (чат на сайте)" },
-    ko: { bookOnline: "원하시면 여기서 바로 온라인으로 예약하세요: {url}", handoffBtn: "🙋 담당자와 상담", handoffSent: "완료했습니다! 방금 소유자에게 Telegram으로 알렸습니다 — 담당자가 최대한 빨리 연락드리겠습니다.[[ 급하시면 {phone}(으)로 전화해 주세요.]]", handoffFailed: "알림을 보내지 못했습니다. 다시 시도해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", handoffWillNotify: "알겠습니다 — 이름과 전화번호를 남겨 주시면 바로 담당자에게 Telegram으로 알리겠습니다.", proactive: "안녕하세요! 👋 가격, 영업시간, 예약을 도와드릴 수 있습니다. 시작하려면 여기를 눌러 주세요.", handoffMessage: "고객이 담당자와 상담을 원합니다(웹사이트 채팅)" }
+    bg: { bookOnline: "Ако предпочитате, запазете час онлайн — натиснете бутона:", bookOnlineBtn: "📅 Запази час онлайн", handoffBtn: "🙋 Говори с човек", handoffSent: "Готово! Уведомих собственика в Telegram току-що — човек от екипа ще се свърже с вас възможно най-скоро.[[ Ако е спешно, звъннете на {phone}.]]", handoffFailed: "Не успях да изпратя известието. Моля, опитайте отново[[ или звъннете на {phone}]].", handoffWillNotify: "Добре — щом оставите име и телефон, веднага уведомявам човек от екипа в Telegram.", proactive: "Здравейте! 👋 Мога да помогна с цени, работно време и запазване на час. Натиснете тук, за да започнем.", handoffMessage: "Клиент иска разговор с човек (от чата на сайта)" },
+    en: { bookOnline: "If you prefer, book your appointment online — tap the button:", bookOnlineBtn: "📅 Book appointment online", handoffBtn: "🙋 Talk to a person", handoffSent: "Done! I just notified the owner on Telegram — someone from the team will contact you as soon as possible.[[ If it is urgent, call {phone}.]]", handoffFailed: "I could not send the notification. Please try again[[ or call {phone}]].", handoffWillNotify: "Okay — as soon as you leave your name and phone, I will notify a team member on Telegram right away.", proactive: "Hi there! 👋 I can help with prices, opening hours and booking. Tap here to start.", handoffMessage: "Customer wants to talk to a person (website chat)" },
+    de: { bookOnline: "Wenn Sie möchten, buchen Sie Ihren Termin online — tippen Sie auf die Schaltfläche:", bookOnlineBtn: "📅 Termin online buchen", handoffBtn: "🙋 Mit einem Menschen sprechen", handoffSent: "Erledigt! Ich habe den Inhaber gerade per Telegram benachrichtigt — jemand aus dem Team meldet sich so bald wie möglich.[[ In dringenden Fällen: {phone}.]]", handoffFailed: "Die Benachrichtigung konnte nicht gesendet werden. Bitte versuchen Sie es erneut[[ oder rufen Sie {phone} an]].", handoffWillNotify: "In Ordnung — sobald Sie Name und Telefonnummer hinterlassen, benachrichtige ich sofort ein Teammitglied per Telegram.", proactive: "Hallo! 👋 Ich helfe mit Preisen, Öffnungszeiten und Terminbuchung. Tippen Sie hier, um zu starten.", handoffMessage: "Kunde möchte mit einem Menschen sprechen (Website-Chat)" },
+    es: { bookOnline: "Si lo prefiere, reserve su cita en línea — toque el botón:", bookOnlineBtn: "📅 Reservar cita en línea", handoffBtn: "🙋 Hablar con una persona", handoffSent: "¡Listo! Acabo de avisar al propietario por Telegram: una persona del equipo se pondrá en contacto lo antes posible.[[ Si es urgente, llame al {phone}.]]", handoffFailed: "No pude enviar el aviso. Inténtelo de nuevo[[ o llame al {phone}]].", handoffWillNotify: "De acuerdo: en cuanto deje su nombre y teléfono, avisaré enseguida a una persona del equipo por Telegram.", proactive: "¡Hola! 👋 Puedo ayudar con precios, horario y reservas. Toque aquí para empezar.", handoffMessage: "El cliente quiere hablar con una persona (chat del sitio)" },
+    fr: { bookOnline: "Si vous préférez, réservez en ligne — touchez le bouton :", bookOnlineBtn: "📅 Réserver en ligne", handoffBtn: "🙋 Parler à une personne", handoffSent: "C'est fait ! Je viens de prévenir le propriétaire sur Telegram — une personne de l'équipe vous contactera dès que possible.[[ En cas d'urgence : {phone}.]]", handoffFailed: "Je n'ai pas pu envoyer la notification. Réessayez[[ ou appelez le {phone}]].", handoffWillNotify: "D'accord — dès que vous laissez votre nom et votre téléphone, je préviens aussitôt une personne de l'équipe sur Telegram.", proactive: "Bonjour ! 👋 Je peux aider avec les prix, les horaires et les rendez-vous. Touchez ici pour commencer.", handoffMessage: "Le client veut parler à une personne (chat du site)" },
+    tr: { bookOnline: "İsterseniz randevunuzu çevrimiçi alın — düğmeye dokunun:", bookOnlineBtn: "📅 Çevrimiçi randevu al", handoffBtn: "🙋 Bir insanla konuş", handoffSent: "Tamamdır! Sahibine az önce Telegram'dan bildirdim — ekibimizden biri en kısa sürede sizinle iletişime geçecek.[[ Acilse arayın: {phone}.]]", handoffFailed: "Bildirim gönderilemedi. Lütfen tekrar deneyin[[ veya {phone} numarasını arayın]].", handoffWillNotify: "Tamam — adınızı ve telefonunuzu bırakır bırakmaz ekibimizden birini Telegram üzerinden hemen bilgilendireceğim.", proactive: "Merhaba! 👋 Fiyatlar, çalışma saatleri ve randevu konusunda yardımcı olabilirim. Başlamak için buraya dokunun.", handoffMessage: "Müşteri bir insanla konuşmak istiyor (web sitesi sohbeti)" },
+    ru: { bookOnline: "Если удобно, запишитесь онлайн — нажмите кнопку:", bookOnlineBtn: "📅 Записаться онлайн", handoffBtn: "🙋 Поговорить с человеком", handoffSent: "Готово! Я только что уведомил владельца в Telegram — человек из команды свяжется с вами как можно скорее.[[ Если срочно, звоните: {phone}.]]", handoffFailed: "Не удалось отправить уведомление. Попробуйте ещё раз[[ или позвоните: {phone}]].", handoffWillNotify: "Хорошо — как только вы оставите имя и телефон, я сразу уведомлю человека из команды в Telegram.", proactive: "Здравствуйте! 👋 Могу помочь с ценами, часами работы и записью. Нажмите здесь, чтобы начать.", handoffMessage: "Клиент хочет поговорить с человеком (чат на сайте)" },
+    ko: { bookOnline: "원하시면 온라인으로 예약하세요 — 버튼을 눌러 주세요:", bookOnlineBtn: "📅 온라인으로 예약하기", handoffBtn: "🙋 담당자와 상담", handoffSent: "완료했습니다! 방금 소유자에게 Telegram으로 알렸습니다 — 담당자가 최대한 빨리 연락드리겠습니다.[[ 급하시면 {phone}(으)로 전화해 주세요.]]", handoffFailed: "알림을 보내지 못했습니다. 다시 시도해 주세요[[ 또는 {phone}(으)로 전화해 주세요]].", handoffWillNotify: "알겠습니다 — 이름과 전화번호를 남겨 주시면 바로 담당자에게 Telegram으로 알리겠습니다.", proactive: "안녕하세요! 👋 가격, 영업시간, 예약을 도와드릴 수 있습니다. 시작하려면 여기를 눌러 주세요.", handoffMessage: "고객이 담당자와 상담을 원합니다(웹사이트 채팅)" }
   };
   Object.keys(STAGE2_I18N).forEach(function (lang) {
     if (!I18N[lang]) return;
@@ -555,7 +564,15 @@
         }
         var foundEmail = extractEmail(rawText);
         if (foundEmail && validEmail(foundEmail)) {
-          if (state.leadSubmitted) { leaveLeadFlow(); return { text: t("emailNoted", { email: foundEmail }) }; }
+          if (state.leadSubmitted) {
+            // Кръг 3: заявката вече е изпратена (след телефона) — имейлът
+            // НЕ прави втора заявка, а тръгва отделно към leadEmailEndpoint
+            // (ако е зададен). Текстът е честен: „записан към заявката"
+            // само когато endpoint има; иначе — само „отбелязан".
+            var emailSent = sendLeadEmail(foundEmail);
+            leaveLeadFlow();
+            return { text: emailSent ? t("emailSaved", { email: foundEmail }) : t("emailNoted", { email: foundEmail }) };
+          }
           var emailLead = { name: state.lead.name, phone: state.lead.phone, email: foundEmail };
           leaveLeadFlow();
           return { text: t("bookedEmail", { name: emailLead.name, email: emailLead.email }), lead: emailLead };
@@ -653,7 +670,11 @@
         info.push(t("askName"));
         if (hasBookingUrl()) info.push(t("bookOnline"));
       }
-      return { text: info.join("\n\n") };
+      var comboReply = { text: info.join("\n\n") };
+      // Кръг 3: бутонът за онлайн резервация се рисува от botRespond
+      // като истински линк под съобщението (не като текст с адрес).
+      if (wantsBook && hasBookingUrl()) comboReply.bookingUrl = BUSINESS.bookingUrl;
+      return comboReply;
     }
     if (wantsBook) {
       state.leadStep = "name";
@@ -661,9 +682,12 @@
       // вместо съобщението да отиде като общ въпрос към AI.
       var earlyPhone = extractPhone(rawText);
       if (earlyPhone) state.lead.phone = earlyPhone;
-      // Етап 2: ако бизнесът има онлайн резервация (Cal.com/Calendly),
-      // предлагаме и директния линк; без bookingUrl — само телефон, както преди.
-      return { text: t("askName") + (hasBookingUrl() ? "\n\n" + t("bookOnline") : "") };
+      // Етап 2/кръг 3: ако бизнесът има онлайн резервация (Cal.com/Calendly),
+      // отговорът носи bookingUrl и botRespond показва истински бутон
+      // „📅 Запази час онлайн" под съобщението; без bookingUrl — само телефон.
+      var bookReply = { text: t("askName") + (hasBookingUrl() ? "\n\n" + t("bookOnline") : "") };
+      if (hasBookingUrl()) bookReply.bookingUrl = BUSINESS.bookingUrl;
+      return bookReply;
     }
     if (hasWord(text, HUMAN_WORDS)) {
       state.leadStep = "name";
@@ -716,6 +740,32 @@
     } catch (e) { /* записът е пожелателен — чатът продължава */ }
   }
 
+  // Кръг 3: имейл, даден СЛЕД вече изпратена заявка, тръгва с отделен
+  // fire-and-forget POST към BUSINESS_CONFIG.leadEmailEndpoint (n8n
+  // webhook chatbot-lead-email), за да се закачи към първата заявка —
+  // без втора дублирана заявка. Връща true само ако endpoint е зададен
+  // и fetch е наличен; при липса/грешка чатът продължава както преди.
+  function sendLeadEmail(email) {
+    try {
+      if (!BUSINESS.leadEmailEndpoint || !window.fetch) return false;
+      window.fetch(BUSINESS.leadEmailEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "lead-email",
+          name: state.lead.name || "",
+          phone: state.lead.phone || "",
+          email: email,
+          businessId: BUSINESS.businessId || "",
+          business: BUSINESS.name || "",
+          language: LANG,
+          createdAt: new Date().toISOString()
+        })
+      }).catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+
   var leadSubmitting = false;
   function saveLead(lead) {
     if (leadSubmitting) return Promise.reject(new Error("duplicate"));
@@ -758,6 +808,20 @@
     messagesEl.appendChild(msg);
     messagesEl.scrollTop = messagesEl.scrollHeight;
     return msg;
+  }
+
+  // Кръг 3: истински бутон за онлайн резервация под съобщението на бота —
+  // <a> с href към bookingUrl, отваря се в нов таб (target _blank,
+  // rel noopener). Преди беше само текст с адрес през textContent.
+  // Стил: клас .acw-book-btn (готов CSS откъс има в README-BG.md).
+  function addBookingButton(msgEl, url) {
+    if (!/^https?:\/\//.test(String(url || ""))) return;
+    var a = el("a", "acw-book-btn", t("bookOnlineBtn"));
+    a.setAttribute("href", String(url));
+    a.setAttribute("target", "_blank");
+    a.setAttribute("rel", "noopener");
+    msgEl.appendChild(a);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
   function addQuickReplies() {
@@ -805,10 +869,16 @@
       setTimeout(function () {
         var r = getBotReply(userText);
         if (r && r.text === t("fallback")) logUnanswered(userText);
+        // Кръг 3: ако отговорът носи bookingUrl, след текста под същото
+        // съобщение се добавя и кликаемият бутон за резервация.
+        function showReply(text, skipHistory) {
+          show(text, skipHistory);
+          if (r.bookingUrl) addBookingButton(typing, r.bookingUrl);
+        }
         if (r.lead) {
           // "Готово" само след потвърждение от сървъра.
           saveLead(r.lead)
-            .then(function () { show(r.text, true); })
+            .then(function () { showReply(r.text, true); })
             .catch(function () {
               // Handoff заявка: при неуспех показваме нейното съобщение и
               // затваряме потока, вместо стъпката за имейл.
@@ -821,7 +891,7 @@
               // клиентът може да въведе имейла отново или „пропусни“, без име и телефон пак
               state.leadStep = "email"; state.lead = { name: r.lead.name, phone: r.lead.phone, email: r.lead.email || "" }; state.emailTries = 0; state.leadSubmitted = false;
             });
-        } else show(r.text, inLeadFlow);
+        } else showReply(r.text, inLeadFlow);
       }, 450);
       return;
     }
@@ -1021,5 +1091,5 @@
   }
 
   // За тестове и бъдеща интеграция.
-  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, validEmail: validEmail, isSkipEmail: isSkipEmail, extractPhone: extractPhone, isCancel: isCancel, isCancelReservation: isCancelReservation, businessContext: businessContext, BUSINESS: BUSINESS, language: LANG, market: market, I18N: I18N, t: t, botRespond: botRespond, requestHumanHandoff: requestHumanHandoff, maybeShowProactive: maybeShowProactive, conversationContext: conversationContext, hasBookingUrl: hasBookingUrl, _state: state };
+  window.AIChatWidget = { getBotReply: getBotReply, saveLead: saveLead, sendLeadEmail: sendLeadEmail, validEmail: validEmail, isSkipEmail: isSkipEmail, extractPhone: extractPhone, isCancel: isCancel, isCancelReservation: isCancelReservation, businessContext: businessContext, BUSINESS: BUSINESS, language: LANG, market: market, I18N: I18N, t: t, botRespond: botRespond, requestHumanHandoff: requestHumanHandoff, maybeShowProactive: maybeShowProactive, conversationContext: conversationContext, hasBookingUrl: hasBookingUrl, _state: state };
 })();

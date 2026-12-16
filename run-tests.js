@@ -388,13 +388,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const W6 = s6.window.AIChatWidget;
   W6._state.leadStep = null; W6._state.lead = {};
   const rBookLink = W6.getBotReply("запази час");
-  check("stage2: booking intent offers the bookingUrl link",
-    W6._state.leadStep === "name" && rBookLink.text.indexOf("https://cal.com/example-test") !== -1, rBookLink.text);
+  check("stage2->round3: booking intent carries bookingUrl for the button (no raw URL in text)",
+    W6._state.leadStep === "name" && rBookLink.bookingUrl === "https://cal.com/example-test" &&
+    rBookLink.text.indexOf("https://cal.com/example-test") === -1 && rBookLink.text.indexOf(W6.t("bookOnline")) !== -1, rBookLink.text);
   check("stage2: businessContext carries bookingUrl", W6.businessContext().bookingUrl === "https://cal.com/example-test");
   W2._state.leadStep = null; W2._state.lead = {};
   const rBookNoLink = W2.getBotReply("запази час");
   check("stage2: without bookingUrl the flow is unchanged (phone only)",
-    W2._state.leadStep === "name" && rBookNoLink.text.indexOf("cal.com") === -1 && rBookNoLink.text.indexOf("http") === -1, rBookNoLink.text);
+    W2._state.leadStep === "name" && !rBookNoLink.bookingUrl && rBookNoLink.text.indexOf("cal.com") === -1 && rBookNoLink.text.indexOf("http") === -1, rBookNoLink.text);
 
   // F3) Human handoff — flow path (name -> phone -> typed lead)
   W6._state.leadStep = null; W6._state.lead = {}; W6._state.handoff = false; W6._state.history = [];
@@ -505,6 +506,102 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     partners.indexOf("партньорски код") !== -1 && partners.indexOf("partner code") !== -1 &&
     partners.indexOf("pf-code") !== -1 && partners.indexOf("Партньорски код: ") !== -1);
   check("stage2: index.html footer links to partners.html", index.indexOf('href="partners.html"') !== -1);
+
+  /* ===== Part G: round 3 (2026-12-16) — real booking button, lead-email endpoint, partner form, honest white label ===== */
+  // G1) New i18n keys in all 8 languages; bookOnline no longer carries a raw URL
+  LANGS.forEach(function (lang) {
+    const str = (W && W.I18N && W.I18N[lang]) || {};
+    check("round3 " + lang + " bookOnlineBtn is the calendar button label", !!str.bookOnlineBtn && str.bookOnlineBtn.indexOf("📅") === 0, str.bookOnlineBtn);
+    check("round3 " + lang + " emailSaved exists and differs from emailNoted", !!str.emailSaved && str.emailSaved !== str.emailNoted);
+    check("round3 " + lang + " bookOnline text has no {url} placeholder", (str.bookOnline || "").indexOf("{url}") === -1, str.bookOnline);
+  });
+  check("round3: widget.js renders the booking button (addBookingButton + acw-book-btn, new tab)",
+    widgetSrc.indexOf("addBookingButton") !== -1 && widgetSrc.indexOf("acw-book-btn") !== -1 &&
+    widgetSrc.indexOf('setAttribute("target", "_blank")') !== -1 && widgetSrc.indexOf('setAttribute("rel", "noopener")') !== -1);
+
+  // G2) Booking button actually appears in the DOM under the bot message
+  const s13 = loadWidget({
+    name: "Test Business", phone: "+359 88 123 4567", language: "bg",
+    businessId: "test-business", bookingUrl: "https://cal.com/example-test",
+    services: [{ name: "Мъжко подстригване", price: "13 €" }], faq: [],
+  });
+  const W13 = s13.window.AIChatWidget;
+  W13.botRespond("запази час");
+  await sleep(700);
+  const bookBtn = findByClass(s13.document.body, "acw-book-btn");
+  check("round3: booking intent renders a real <a> button under the message", !!bookBtn && bookBtn.tagName === "a", bookBtn && bookBtn.tagName);
+  check("round3: booking button points to bookingUrl, new tab, noopener",
+    !!bookBtn && bookBtn.getAttribute("href") === "https://cal.com/example-test" &&
+    bookBtn.getAttribute("target") === "_blank" && /noopener/.test(bookBtn.getAttribute("rel") || ""),
+    bookBtn && JSON.stringify(bookBtn.attributes));
+  check("round3: booking button label is the localised bookOnlineBtn", !!bookBtn && bookBtn.textContent === W13.t("bookOnlineBtn"), bookBtn && bookBtn.textContent);
+  // G2b) No bookingUrl -> no button, flow unchanged
+  const s14 = loadWidget({ name: "Test Business", phone: "+359 88 123 4567", language: "bg", services: [], faq: [] });
+  const W14 = s14.window.AIChatWidget;
+  W14.botRespond("запази час");
+  await sleep(700);
+  check("round3: without bookingUrl there is no booking button", !findByClass(s14.document.body, "acw-book-btn"));
+
+  // G3) Email after submission -> separate POST to leadEmailEndpoint, no duplicate lead
+  const s15 = loadWidget({
+    name: "Test Business", phone: "+359 88 123 4567", language: "bg",
+    businessId: "test-business", leadEndpoint: "https://example.test/webhook",
+    leadEmailEndpoint: "https://example.test/lead-email",
+    services: [], faq: [],
+  });
+  const W15 = s15.window.AIChatWidget;
+  let mailCalls = [];
+  s15.window.fetch = function (url, opts) {
+    mailCalls.push({ url: String(url), body: opts && opts.body ? JSON.parse(opts.body) : null });
+    return okJson({});
+  };
+  W15.getBotReply("запази час");
+  W15.getBotReply("Иван Петров");
+  const rPhone15 = W15.getBotReply("0888123456");
+  check("round3: lead is still submitted right after the phone", !!rPhone15.lead && W15._state.leadSubmitted === true);
+  const rMail = W15.getBotReply("ivan@example.com");
+  const mailCall = mailCalls.filter((c) => /\/lead-email$/.test(c.url))[0];
+  check("round3: email after submission is POSTed to leadEmailEndpoint as lead-email (no second lead)",
+    !rMail.lead && !!mailCall && mailCall.body.type === "lead-email" && mailCall.body.email === "ivan@example.com" &&
+    mailCall.body.name === "Иван Петров" && mailCall.body.phone === "0888123456" && mailCall.body.businessId === "test-business",
+    JSON.stringify(mailCalls));
+  check("round3: with leadEmailEndpoint the text says the email is saved to the request",
+    rMail.text === W15.t("emailSaved", { email: "ivan@example.com" }), rMail.text);
+  check("round3: sendLeadEmail is exported and reports false without an endpoint",
+    typeof W15.sendLeadEmail === "function" && W14.sendLeadEmail("a@b.co") === false);
+  // G3b) Without leadEmailEndpoint: nothing is sent, the email is only noted
+  const s16 = loadWidget({
+    name: "Test Business", phone: "+359 88 123 4567", language: "bg",
+    businessId: "test-business", leadEndpoint: "https://example.test/webhook",
+    services: [], faq: [],
+  });
+  const W16 = s16.window.AIChatWidget;
+  let mailCalls16 = [];
+  s16.window.fetch = function (url) { mailCalls16.push(String(url)); return okJson({}); };
+  W16.getBotReply("запази час");
+  W16.getBotReply("Иван Петров");
+  W16.getBotReply("0888123456");
+  const rMail16 = W16.getBotReply("ivan@example.com");
+  check("round3: without leadEmailEndpoint nothing is sent and the email is only noted",
+    mailCalls16.length === 0 && !rMail16.lead && rMail16.text === W16.t("emailNoted", { email: "ivan@example.com" }),
+    rMail16.text + " | calls=" + mailCalls16.length);
+
+  // G4) Demo config, partner form and honest white-label line (file contents)
+  check("round3: index demo config sets leadEmailEndpoint to chatbot-lead-email",
+    index.indexOf('leadEmailEndpoint: "https://vmi3549273.contaboserver.net/n8n/webhook/chatbot-lead-email"') !== -1);
+  check("round3: partners form posts directly to the chatbot-partner webhook (no mailto form)",
+    partners.indexOf("https://vmi3549273.contaboserver.net/n8n/webhook/chatbot-partner") !== -1 &&
+    partners.indexOf('method: "POST"') !== -1 && partners.indexOf('location.href = "mailto:') === -1);
+  check("round3: partners form has business/phone/message fields and a status area",
+    partners.indexOf('id="pf-business"') !== -1 && partners.indexOf('id="pf-phone"') !== -1 &&
+    partners.indexOf('id="pf-message"') !== -1 && partners.indexOf('id="pf-status"') !== -1);
+  check("round3: partners page keeps the direct-email fallback visible",
+    partners.indexOf("Или пиши директно на") !== -1 && partners.indexOf("voltaichatbot@gmail.com") !== -1);
+  check("round3: white-label line is honest (assistant name, colours, text logo; no graphic-logo promise)",
+    index.indexOf("текстово лого на вашия бизнес") !== -1 &&
+    index.indexOf("и логото на вашия бизнес") === -1 &&
+    index.indexOf("colours and logo") === -1 &&
+    index.indexOf("a text logo") !== -1);
 
   const failed = results.filter((r) => !r.ok);
   console.log("\n" + results.length + " checks, " + failed.length + " failed");

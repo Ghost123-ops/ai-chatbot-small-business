@@ -25,8 +25,13 @@
     .note { background:#eef5ee; border:1px solid #cfe3d2; border-radius:12px; padding:14px 16px; margin-top:26px; font-size:14.5px; }
     .compare{width:100%;border-collapse:collapse;margin:16px 0 24px}.compare th,.compare td{border:1px solid #d8dee4;padding:10px 12px;text-align:left;vertical-align:top}.compare th{background:#f6f8fa}
     form.partner-form label { display:block; font-weight:700; margin:14px 0 6px; }
-    form.partner-form input { width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:16px; }
+    form.partner-form input, form.partner-form textarea { width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:16px; font-family:inherit; }
     form.partner-form .cta { background:#14532d; color:#fff; }
+    form.partner-form .cta[disabled] { opacity:.6; cursor:wait; }
+    form.partner-form .hint { font-weight:400; font-size:13.5px; color:#6b7280; margin:6px 0 0; }
+    #pf-status { display:none; border-radius:12px; padding:14px 16px; margin-top:18px; font-size:15px; }
+    #pf-status.ok { display:block; background:#eef5ee; border:1px solid #cfe3d2; }
+    #pf-status.err { display:block; background:#fdf0ef; border:1px solid #f0cfcc; }
     footer { text-align:center; color:#6b7280; font-size:13.5px; padding:0 20px 28px; }
     .en { border-top:2px solid #e5e5dc; margin-top:44px; padding-top:8px; }
   </style>
@@ -63,15 +68,23 @@
     </div>
 
     <h2 id="zayavka">Заяви партньорски код</h2>
-    <p>Попълни формата — тя ще отвори имейл до нас с готовите данни. Отговаряме с твоя личен код.</p>
+    <p>Попълни и изпрати формата — данните идват директно при нас, без да ти трябва имейл програма. Отговаряме с твоя личен код.</p>
     <form class="partner-form" id="partner-form">
       <label for="pf-name">Твоето име</label>
       <input id="pf-name" name="name" type="text" autocomplete="name" required>
+      <label for="pf-business">Твоят бизнес (ако имаш)</label>
+      <input id="pf-business" name="business" type="text" autocomplete="organization">
+      <label for="pf-phone">Телефон за връзка</label>
+      <input id="pf-phone" name="phone" type="tel" autocomplete="tel">
       <label for="pf-email">Твоят имейл</label>
       <input id="pf-email" name="email" type="email" autocomplete="email" required>
-      <label for="pf-code">Желан партньорски код (напр. PARTNER-IVAN)</label>
+      <label for="pf-code">Желан партньорски код</label>
       <input id="pf-code" name="code" type="text" required>
-      <p><button class="cta" type="submit">Изпрати заявката по имейл</button></p>
+      <p class="hint">Партньорски код: избери кратък и лесен за писане, напр. PARTNER-IVAN.</p>
+      <label for="pf-message">Съобщение (по желание)</label>
+      <textarea id="pf-message" name="message" rows="3"></textarea>
+      <p><button class="cta" type="submit" id="pf-submit">Изпрати заявката</button></p>
+      <p id="pf-status" role="status" aria-live="polite"></p>
     </form>
     <p>Или пиши директно на <a href="mailto:voltaichatbot@gmail.com">voltaichatbot@gmail.com</a> с име и желан код.</p>
 
@@ -92,19 +105,46 @@
   <footer>Volt AI Chatbot — чат за бизнеси · <a href="index.html">Начало / Home</a> · <a href="privacy.html">Поверителност / Privacy</a> · <a href="terms.html">Условия / Terms</a></footer>
 
   <script>
-    // Формата е статична: сглобява mailto имейл с въведените данни,
-    // включително полето „партньорски код".
-    document.getElementById("partner-form").addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var name = document.getElementById("pf-name").value.trim();
-      var email = document.getElementById("pf-email").value.trim();
-      var code = document.getElementById("pf-code").value.trim();
-      var body = "Име: " + name + "\nИмейл: " + email + "\nПартньорски код: " + code +
-        "\n\nИскам да стана партньор на Volt AI Chatbot (15% от месечната такса на препоръчаните от мен бизнеси).";
-      location.href = "mailto:voltaichatbot@gmail.com?subject=" +
-        encodeURIComponent("Партньорска програма — заявка за код " + code) +
-        "&body=" + encodeURIComponent(body);
-    });
+    // Кръг 3: формата изпраща данните директно към n8n webhook
+    // (chatbot-partner) с fetch POST — без mailto и без имейл програма.
+    // При грешка посетителят вижда съобщение и резервния имейл адрес.
+    (function () {
+      var WEBHOOK = "https://vmi3549273.contaboserver.net/n8n/webhook/chatbot-partner";
+      var form = document.getElementById("partner-form");
+      var status = document.getElementById("pf-status");
+      var submitBtn = document.getElementById("pf-submit");
+      function val(id) { return document.getElementById(id).value.trim(); }
+      function showStatus(ok, text) {
+        status.className = ok ? "ok" : "err";
+        status.textContent = text;
+      }
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var payload = {
+          name: val("pf-name"),
+          business: val("pf-business"),
+          phone: val("pf-phone"),
+          email: val("pf-email"),
+          code: val("pf-code"),
+          message: val("pf-message")
+        };
+        submitBtn.disabled = true;
+        showStatus(true, "Изпраща се…");
+        fetch(WEBHOOK, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          showStatus(true, "Готово! Заявката е изпратена. Ще отговорим с твоя партньорски код на имейл " + payload.email + ".");
+          form.reset();
+        }).catch(function () {
+          showStatus(false, "Не успяхме да изпратим заявката. Моля, опитай отново или пиши директно на voltaichatbot@gmail.com.");
+        }).then(function () {
+          submitBtn.disabled = false;
+        });
+      });
+    })();
   </script>
 </body>
 </html>

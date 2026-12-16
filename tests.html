@@ -222,8 +222,8 @@ window.BUSINESS_CONFIG = {
   W.BUSINESS.bookingUrl = "https://cal.com/example-test";
   W._state.leadStep = null; W._state.lead = {};
   var rBookLink = W.getBotReply("예약하기");
-  check("stage2: booking intent offers the bookingUrl link",
-    W._state.leadStep === "name" && rBookLink.text.indexOf("https://cal.com/example-test") !== -1, rBookLink.text);
+  check("stage2->round3: booking intent carries bookingUrl for the button (no raw URL in text)",
+    W._state.leadStep === "name" && rBookLink.bookingUrl === "https://cal.com/example-test" && rBookLink.text.indexOf("https://cal.com/example-test") === -1, rBookLink.text);
   W.BUSINESS.bookingUrl = "";
   W._state.leadStep = null; W._state.lead = {}; W._state.handoff = false;
   W.requestHumanHandoff();
@@ -247,6 +247,41 @@ window.BUSINESS_CONFIG = {
       check("stage2: partners.html states 15% and the partner code",
         partners.indexOf("15%") !== -1 && partners.indexOf("партньорски код") !== -1);
     }, function () { check("stage2: partners.html states 15% and the partner code", false, "fetch failed"); });
+  }).then(function () {
+    /* 8) Round 3 (2026-12-16): real booking button, lead-email endpoint, partner form, honest white label */
+    check("round3: bookOnlineBtn + emailSaved exist in all 8 languages, bookOnline has no {url}",
+      LANGS.every(function (l) { var s = W.I18N[l] || {}; return !!s.bookOnlineBtn && s.bookOnlineBtn.indexOf("📅") === 0 && !!s.emailSaved && (s.bookOnline || "").indexOf("{url}") === -1; }));
+    W.BUSINESS.leadEmailEndpoint = "https://example.test/lead-email";
+    calls = []; stubFetch(function () { return okJson({}); });
+    W._state.leadStep = "email"; W._state.lead = { name: "홍길동", phone: "+82 10-1234-5678" }; W._state.leadSubmitted = true; W._state.emailTries = 0;
+    var rMail3 = W.getBotReply("test@example.com");
+    check("round3: email after submission is POSTed to leadEmailEndpoint, no duplicate lead",
+      !rMail3.lead && calls.some(function (c) { return /\/lead-email$/.test(c.url) && c.body && c.body.type === "lead-email" && c.body.email === "test@example.com" && c.body.phone === "+82 10-1234-5678"; }) &&
+      rMail3.text === W.t("emailSaved", { email: "test@example.com" }), JSON.stringify(calls));
+    window.fetch = realFetch;
+    W.BUSINESS.leadEmailEndpoint = "";
+    W._state.leadStep = "email"; W._state.lead = { name: "홍길동", phone: "+82 10-1234-5678" }; W._state.leadSubmitted = true; W._state.emailTries = 0;
+    var rMail3b = W.getBotReply("test@example.com");
+    check("round3: without leadEmailEndpoint the email is only noted (old text)",
+      !rMail3b.lead && rMail3b.text === W.t("emailNoted", { email: "test@example.com" }), rMail3b.text);
+    // Booking button as a real DOM link under the bot message
+    W.BUSINESS.bookingUrl = "https://cal.com/example-test";
+    W._state.leadStep = null; W._state.lead = {};
+    W.botRespond("예약하기");
+    return new Promise(function (r) { setTimeout(r, 700); }).then(function () {
+      var btn = document.querySelector("a.acw-book-btn");
+      check("round3: booking button is a real link under the message (new tab, noopener)",
+        !!btn && btn.getAttribute("href") === "https://cal.com/example-test" && btn.getAttribute("target") === "_blank" && /noopener/.test(btn.getAttribute("rel") || "") && btn.textContent === W.t("bookOnlineBtn"),
+        btn ? btn.outerHTML : "no button");
+      return realFetch("partners.html").then(function (r) { return r.text(); }).then(function (partners) {
+        check("round3: partners form posts to the chatbot-partner webhook (no mailto form)",
+          partners.indexOf("chatbot-partner") !== -1 && partners.indexOf('id="pf-business"') !== -1 &&
+          partners.indexOf('id="pf-phone"') !== -1 && partners.indexOf('id="pf-message"') !== -1 &&
+          partners.indexOf('id="pf-status"') !== -1 && partners.indexOf('location.href = "mailto:') === -1);
+        check("round3: partners page keeps the direct-email fallback visible",
+          partners.indexOf("voltaichatbot@gmail.com") !== -1);
+      }, function () { check("round3: partners form posts to the chatbot-partner webhook (no mailto form)", false, "fetch failed"); });
+    });
   }).then(function () { finish(); });
   }).catch(function (err) {
     check("test run completed without exception", false, String(err && err.message || err));
