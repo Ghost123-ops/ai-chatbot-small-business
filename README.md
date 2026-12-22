@@ -56,7 +56,8 @@ Standard means ready, prepared answers; AI means a free AI conversation. Both de
 Recommend Volt AI Chatbot to businesses and earn **30% of the monthly fee**
 for every client you bring — recurring, for as long as they stay subscribed
 (€29/mo plan → €8.70/mo, €49/mo plan → €14.70/mo). You get a personal partner
-code that is recorded with every enquiry, so your commission is tracked.
+code that is recorded with every enquiry, and commissions are calculated
+from those records.
 Details and the sign-up form: [Partners page](partners.html) ·
 live: https://ghost123-ops.github.io/ai-chatbot-small-business/partners.html
 
@@ -80,25 +81,34 @@ live: https://ghost123-ops.github.io/ai-chatbot-small-business/partners.html
 - **Owner reporting (full version):** every lead arrives on Telegram and by
   email with a short AI summary, and once a month the owner gets a report of
   leads and unanswered questions.
-- **Automatic activation via Stripe (full version):** a completed Stripe
-  payment switches the client's chatbot on automatically; a failed payment
-  leaves a 3-day grace period, and a cancelled subscription switches it off
-  with a polite notice — no manual work for anyone.
+- **Automatic activation via Stripe (full version):** the backend already
+  implements the activation rules — a completed payment marks the client
+  active, a failed payment leaves a 3-day grace period, and a cancelled
+  subscription switches the chatbot off with a polite notice. The payment
+  links do not carry the client ID yet, so the first client is connected
+  manually and the automatic chain is proven end-to-end with the first real
+  payment.
 
 ### Demo vs. full version — honestly
 
 - **Demo (this repo, no key needed):** prepared keyword/FAQ answers in the
-  languages above. Perfect for testing with potential clients. It does **not**
-  understand free conversation yet.
+  languages above. Perfect for testing with potential clients. Served on its
+  own, without a backend, it does **not** understand free conversation. The
+  public live demo linked above is connected to the production backend, so
+  free questions there are answered by the real AI from the demo business's
+  server-side record; the `?trade=` and `?lang=` variants change the data
+  shown on the page, while free AI answers use the server record.
 - **Full version (private backend, not in this repo):** the widget talks to a
   privately hosted backend that connects it to a **real AI model** (Google
   Gemini, server-side). The API key stays on the server, never in the browser.
-  The widget sends `businessId` plus a `businessContext` object (name, tagline,
-  phone, address, working hours, services, FAQ) with every `/api/chat` and
-  `/api/lead` request, so the AI answers from the business's own data —
-  including the Korean demo data when `language: "ko"` — and never invents
-  prices. Leads are forwarded via n8n + Telegram; payments use Stripe payment
-  links. If the backend is unreachable, the widget falls back to demo answers.
+  The widget sends `businessId` with every `/api/chat` and `/api/lead`
+  request, and the AI answers only from that business's record stored on the
+  server — never from data sent by the browser, so prices cannot be changed
+  from the page. (The widget also sends a `businessContext` object, which the
+  server deliberately ignores.) Leads are forwarded via n8n + Telegram;
+  payments use Stripe payment links. If the backend is unreachable, the
+  widget shows a clear error message in the customer's language — it does not
+  silently fall back to demo answers.
 
 There is **no** follower/view/monetization automation or fake traffic in this
 project — it is a customer-service tool.
@@ -150,13 +160,14 @@ Config notes:
   and "Done" is shown only after the server confirmed the lead. Name and phone
   are never added to the chat history that is sent to the AI.
 - With `apiBase` set, each chat/lead request also carries `businessContext`
-  (the business data above, without `apiBase`/`leadEndpoint`), so a Korean
-  demo (`language: "ko"`) sends its Korean name, address, ₩ services and FAQ
-  to the AI context client-side; the backend may use it or ignore it.
+  (the business data above, without `apiBase`/`leadEndpoint`). The production
+  backend ignores it and answers only from its own server-side record for
+  that `businessId` — browser data can never change the prices the AI quotes.
 
 Without `apiBase` Volt AI Chatbot runs in demo mode. If Gemini times out (`chatTimeoutMs`, default 20s) or returns an error, it shows a clear `aiError` message in the customer's language (8 languages) instead of a silent fallback:
-no silent demo fallback. Leads without a
-`leadEndpoint` are stored only in the browser's `localStorage` (demo).
+no silent demo fallback. A lead
+without a lead endpoint cannot be sent: the customer sees a failure message
+and nothing is stored in the browser.
 
 ## Files
 
@@ -206,9 +217,9 @@ Volt AI Chatbot — лек чат за бизнеси на 8 езика (bg, en,
   готови отговори по ключови думи, за тест пред клиенти; корейската версия е
   на `?lang=ko` с корейски демо данни.
 - **Пълна версия:** частен backend (не е в това публично репо) свързва чата с
-  истински AI модел (ключът стои само на сървъра); widget-ът праща и
-  `businessContext` с данните на бизнеса, а AI отговаря само с тях и не
-  измисля цени.
+  истински AI модел (ключът стои само на сървъра); AI отговаря само от
+  сървърния запис на бизнеса — данните от браузъра се игнорират нарочно,
+  за да не може страницата да променя цените.
 - **Цени (в евро):** Pilot първо плащане 0 € (първи месец безплатно), после 29 €/месец; Standard първо плащане 128 € (99 € инсталация + 29 € първи месец), после 29 €/месец; AI първо плащане 198 € (149 € инсталация + 49 € първи месец), после 49 €/месец. [Условия / Terms / 이용약관](terms.html).
 - **Партньори:** 30% комисиона от месечната такса за всеки доведен клиент,
   докато е абониран — подробности и форма за записване:
