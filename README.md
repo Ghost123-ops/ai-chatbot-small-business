@@ -48,7 +48,7 @@ are given in the customer's language.
 | Package | Price |
 |---|---|
 | **Standard** — ready, prepared answers, Telegram + email leads, 8 languages, name+phone lead capture, setup, small monthly changes | **First payment €128 (€99 setup + €29 first month), then €29/mo** |
-| **Pilot** — 7-day free trial, then monthly; no contract, cancel anytime | **First payment €0 — first 7 days free, then €29/mo** |
+| **Pilot** — 7 days free, then monthly; no contract, cancel anytime | **First payment €0 — 7 days free, then €29/mo** |
 | **AI** — free AI conversation, Telegram + email leads, 8 languages, conversation summary/report | **First payment €198 (€149 setup + €49 first month), then €49/mo** |
 
 Standard means ready, prepared answers; AI means a free AI conversation. Both deliver leads to Telegram + email in 8 languages. Booking is honest name+phone lead capture — the bot sends the lead and the business confirms the appointment. No contract, cancel anytime. [Terms of Use / Условия / 이용약관](terms.html) · [Privacy / Поверителност](privacy.html). Contact: voltaichatbot@gmail.com — Volt AI Chatbot, Burgas, Bulgaria.
@@ -222,7 +222,7 @@ Volt AI Chatbot — лек чат за бизнеси на 8 езика (bg, en,
   истински AI модел (ключът стои само на сървъра); AI отговаря само от
   сървърния запис на бизнеса — данните от браузъра се игнорират нарочно,
   за да не може страницата да променя цените.
-- **Цени (в евро):** Pilot първо плащане 0 € (първи месец безплатно), после 29 €/месец; Standard първо плащане 128 € (99 € инсталация + 29 € първи месец), после 29 €/месец; AI първо плащане 198 € (149 € инсталация + 49 € първи месец), после 49 €/месец. [Условия / Terms / 이용약관](terms.html).
+- **Цени (в евро):** Pilot първо плащане 0 € (7 дни безплатно), после 29 €/месец; Standard първо плащане 128 € (99 € инсталация + 29 € първи месец), после 29 €/месец; AI първо плащане 198 € (149 € инсталация + 49 € първи месец), после 49 €/месец. [Условия / Terms / 이용약관](terms.html).
 - **Партньори:** 30% комисиона от месечната такса за всеки доведен клиент,
   докато е абониран — подробности и форма за записване:
   [Партньорска страница](partners.html).
