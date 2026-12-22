@@ -1,6 +1,8 @@
-# Volt AI Chatbot — AI Chat Widget for Businesses
+# Volt AI Chatbot — AI Receptionist for Businesses
 
-Volt AI Chatbot is a lightweight, embeddable website chat for businesses — in **8 languages**.
+Volt AI Chatbot is an AI receptionist for business websites — in **8 languages**.
+It recovers the enquiries businesses lose outside working hours: it answers
+customers instantly and turns missed questions into name-and-phone leads.
 Customers tap the chat button, ask about prices, opening hours and address, or
 book an appointment, and get an instant answer — even at 23:00, when nobody is
 at the phone. When a customer wants an appointment, the chat collects their
